@@ -151,6 +151,11 @@
       .node { width: 40px; height: 40px; font-size: 15px; }
       .decor { font-size: 22px; }
     }
+    @media (max-width: 480px) {
+      #rankPill .rk-name { display: none; }
+      .hud .btn.small { padding: 6px 9px; }
+      .topbar #crowns { display: none; }
+    }
   </style>
 </head>
 
@@ -415,7 +420,9 @@
         $('#crowns').textContent = `👑 ${crowns}/${total}`;
         $('#lvCount').textContent = total;
         const pct = r === RANKS.length - 1 ? 100 : ((xp % 250) / 250) * 100;
-        $('#rankPill').innerHTML = `${RANKS[r]}<span class="xpbar"><i style="width:${pct}%"></i></span>`;
+        const [rIco, ...rName] = RANKS[r].split(' ');
+        $('#rankPill').innerHTML = `${rIco}<span class="rk-name"> ${rName.join(' ')}</span><span class="xpbar"><i style="width:${pct}%"></i></span>`;
+        $('#rankPill').title = 'Rank: ' + rName.join(' ');
         $('#xpPill').innerHTML = `✨ <b>${xp}</b> XP`;
         const due = Memory.due().length;
         $('#dueBadge').textContent = due ? String(due) : '';
