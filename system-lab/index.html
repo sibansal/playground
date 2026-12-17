@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#061316">
+  <title>System Lab — Simran Bansal Playground</title>
+  <meta name="description" content="Learn system design by building it: drag components onto a canvas, run simulated traffic, survive chaos, and compare with a reference design.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="css/lab.css">
+</head>
+
+<body class="app">
+  <div class="bg-glow-tl" aria-hidden="true"></div>
+  <div class="bg-glow-br" aria-hidden="true"></div>
+  <div class="bg-grid-faint" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back" id="backLink" href="../index.html" aria-label="Back">←<span class="lbl" id="backLbl"> Playground</span></a>
+    <h1 id="title">System Lab</h1>
+    <nav class="steps" id="steps" aria-label="Stages"></nav>
+    <span class="pill gold" id="xpPill">⭐ 0 XP</span>
+    <button class="icon-btn" id="muteBtn" type="button" aria-label="Sound">🔊</button>
+    <a class="icon-btn" id="deckBtn" href="#/deck" title="Your concept cards" aria-label="Concept cards">🃏</a>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <noscript><p class="noscript">System Lab needs JavaScript to run the simulator.</p></noscript>
+
+  <script src="js/core.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/checks.js"></script>
+  <script src="js/scenario.js"></script>
+  <script src="cases/index.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/studio.js"></script>
+  <script src="js/views/hub.js"></script>
+  <script src="js/views/case.js"></script>
+  <script src="js/views/sandbox.js"></script>
+  <script src="js/views/deck.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
