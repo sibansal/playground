@@ -7,11 +7,15 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23538e97' stroke-width='2'><path d='M4 17l6-6-6-6M12 19h8'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/dsa-lab.css">
 </head>
 <body>
+  <div class="page-load" aria-hidden="true"></div>
+  <div class="page-load-note" role="status">Slow connection · still loading…</div>
+  <script>addEventListener('load', function () { document.documentElement.classList.add('loaded'); });</script>
 
   <!-- Ambient Glow Layers -->
   <div class="bg-glow-tl" aria-hidden="true"></div>
@@ -42,8 +46,8 @@
 
   <!-- Two-Column Interactive Layout -->
   <div class="layout">
-    <aside id="nav"></aside>
-    <main id="app" class="dsa-main"></main>
+    <aside id="nav"><div aria-hidden="true" style="display:flex;flex-direction:column;gap:10px;padding:12px"><span class="sk sk-line sk-w50"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w70"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w70"></span><span class="sk sk-line sk-w50"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w70"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w70"></span></div></aside>
+    <main id="app" class="dsa-main"><div class="lab-sk" aria-hidden="true"><div class="sk-card"><span class="sk sk-title"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w70"></span></div><div class="sk-card"><span class="sk" style="height:180px"></span><span class="sk sk-line sk-w50"></span></div><div class="sk-card"><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w70"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w30"></span></div></div></main>
   </div>
 
   <!-- Mobile Floating Action Button -->

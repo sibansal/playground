@@ -394,9 +394,11 @@
           self.postMessage({ type: 'done', results });
         } else {
           if (!py) {
-            self.postMessage({ type: 'status', text: 'Waking up Python… (the first time takes a few seconds)' });
+            self.postMessage({ type: 'status', stage: 'fetch', text: 'Waking up Python… (the first time takes a few seconds)' });
             importScripts(pyUrl + 'pyodide.js');
+            self.postMessage({ type: 'status', stage: 'boot', text: 'Starting Python…' });
             py = await self.loadPyodide({ indexURL: pyUrl });
+            self.postMessage({ type: 'status', stage: 'ready', text: '' });
           }
           const ns = py.globals.get('dict')();
           try { py.runPython(code, { globals: ns }); } catch (err) { self.postMessage({ type: 'error', error: cleanPy(err) }); return; }
@@ -444,20 +446,22 @@
             this.w.terminate();
             this.w = null;
             this.pyLoaded = false;
+            Kit.pyLoad.end(false);
             resolve({ type: 'timeout' });
           }, ms);
         };
         arm(lang === 'py' && !this.pyLoaded ? 120000 : 4000);
         this.w.onmessage = (e) => {
           const m = e.data;
-          if (m.type === 'status') onStatus(m.text);
-          else if (m.type === 'ready') { if (lang === 'py') this.pyLoaded = true; arm(4000); }
-          else { clearTimeout(timer); resolve(m); }
+          if (m.type === 'status') { if (m.text) onStatus(m.text); if (m.stage === 'ready') Kit.pyLoad.end(true); else if (m.stage) Kit.pyLoad.stage(m.stage); }
+          else if (m.type === 'ready') { if (lang === 'py') this.pyLoaded = true; arm(4000); Kit.pyLoad.end(true); }
+          else { clearTimeout(timer); Kit.pyLoad.end(m.type !== 'error'); resolve(m); }
         };
         this.w.onerror = (e) => {
           clearTimeout(timer);
           if (this.w) this.w.terminate();
           this.w = null;
+          Kit.pyLoad.end(false);
           resolve({ type: 'error', error: (e && e.message) || 'Could not load the code runner (are you offline?).' });
         };
         this.w.postMessage({ lang, code, fn: fn, tests, pyUrl: PY_URL });

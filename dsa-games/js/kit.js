@@ -638,11 +638,60 @@
     hud();
   }
 
+  /* ---------- Python download bar: Pyodide is several MB, so show real progress stages on slow connections ----------
+     stage('fetch')  loading pyodide.js              → bar eases toward 35%
+     stage('boot')   downloading + starting Python   → bar eases toward 95%
+     end(ok)         ready (100%, then hides) or failed (shows a retry hint) */
+  const pyLoad = (() => {
+    let el = null, fill = null, label = null, timer = 0, t0 = 0, from = 0, to = 0, tau = 1, stageAt = 0, pct = 0, active = false;
+    const STAGES = {
+      fetch: { from: 4, to: 35, tau: 4000, text: 'Downloading Python…' },
+      boot: { from: 35, to: 95, tau: 9000, text: 'Starting Python…' },
+    };
+    function ensure() {
+      if (el) return;
+      el = document.createElement('div');
+      el.className = 'py-load';
+      el.setAttribute('role', 'status');
+      el.innerHTML = '<span class="py-load-txt">🐍 <b></b> <small></small></span><span class="py-load-bar"><i></i></span>';
+      fill = el.querySelector('i');
+      label = el.querySelector('b');
+      document.body.append(el);
+    }
+    function tick() {
+      const now = performance.now();
+      pct = from + (to - from) * (1 - Math.exp(-(now - stageAt) / tau));
+      fill.style.width = pct.toFixed(1) + '%';
+      const secs = Math.round((now - t0) / 1000);
+      el.querySelector('small').textContent = secs >= 3 ? (secs >= 12 ? 'slow network · ' : '') + secs + 's' : '';
+    }
+    return {
+      stage(name) {
+        const S = STAGES[name];
+        if (!S) return;
+        ensure();
+        if (!active) { active = true; t0 = performance.now(); el.classList.remove('done', 'fail'); el.classList.add('on'); }
+        from = Math.max(S.from, pct); to = S.to; tau = S.tau; stageAt = performance.now();
+        label.textContent = S.text;
+        clearInterval(timer); timer = setInterval(tick, 200); tick();
+      },
+      end(ok) {
+        if (!active) return;
+        active = false;
+        clearInterval(timer);
+        pct = 0;
+        if (ok) { fill.style.width = '100%'; label.textContent = 'Python ready'; el.querySelector('small').textContent = ''; el.classList.add('done'); }
+        else { label.textContent = 'Could not load Python. Check your connection, then press Run again.'; el.querySelector('small').textContent = ''; el.classList.add('fail'); }
+        setTimeout(() => { if (!active) el.classList.remove('on'); }, ok ? 900 : 6000);
+      },
+    };
+  })();
+
   global.Kit = {
     h, $, $$, esc, shuffle, pick, sleep, plain,
     init, say, ask, next, buttons, oops, miss, round, banner, setQuestion, showHint, wobble,
     cheer, confetti, burst, burstAt, floatText, xp, sfx, hud, sheet, autoFit,
     bossStart, bossEnd, GameOver, draggable,
-    store, prefs, savePrefs, state, mood, vibe, reactAt,
+    store, prefs, savePrefs, state, mood, vibe, reactAt, pyLoad,
   };
 })(window);

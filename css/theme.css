@@ -172,3 +172,52 @@ a {
   align-items: center;
   gap: 6px;
 }
+
+/* =========================================================
+   Loading states for slow connections
+   - .page-load: thin top bar until the window "load" event (html.loaded)
+   - .page-load-note: appears only if loading takes longer than 5s
+   - .sk*: skeleton placeholders; the page's own render replaces them
+   ========================================================= */
+.page-load {
+  position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 9999; overflow: hidden; pointer-events: none;
+  background: rgba(83, 142, 151, 0.18);
+}
+.page-load::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
+  background: linear-gradient(90deg, transparent, var(--accent-200), transparent);
+  animation: pl-slide 1.15s ease-in-out infinite;
+}
+.page-load-note {
+  position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; z-index: 9999; transform: translateX(-50%); pointer-events: none;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid var(--pill-border); background: var(--pill-bg);
+  color: var(--pill-text); font: 500 12px/1.4 'JetBrains Mono', ui-monospace, monospace; white-space: nowrap;
+  opacity: 0; animation: pl-show .3s ease 5s forwards;
+}
+html.loaded .page-load, html.loaded .page-load-note { display: none; }
+@keyframes pl-slide { to { left: 100%; } }
+@keyframes pl-show { to { opacity: 1; } }
+
+.sk {
+  display: block; border-radius: 8px;
+  background: linear-gradient(90deg, rgba(83, 142, 151, 0.10) 25%, rgba(132, 190, 194, 0.22) 40%, rgba(83, 142, 151, 0.10) 60%);
+  background-size: 300% 100%; animation: sk-shine 1.4s ease-in-out infinite;
+}
+.sk-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; border: 1px solid rgba(83, 142, 151, 0.22); background: rgba(8, 14, 26, 0.6); }
+.sk-line { height: 12px; }
+.sk-title { height: 22px; width: 60%; }
+.sk-h1 { height: clamp(28px, 4.4vw, 44px); width: min(620px, 90%); border-radius: 10px; }
+.sk-ico { width: 34px; height: 34px; border-radius: 10px; }
+.sk-btn { height: 40px; width: 160px; border-radius: 11px; }
+.sk-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.sk-w30 { width: 30%; } .sk-w50 { width: 50%; } .sk-w70 { width: 70%; } .sk-w90 { width: 90%; }
+@keyframes sk-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; }
+  .page-load::before { animation-duration: 3s; }
+}
+.sk-page { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 18px max(16px, calc((100vw - 1100px) / 2)); }
+.sk-tile { border-radius: 16px; min-height: 48px; }
+.lab-sk { display: flex; flex-direction: column; gap: 16px; width: min(1000px, calc(100vw - 420px)); }
+@media (max-width: 900px) { .lab-sk { width: calc(100vw - 32px); } }
