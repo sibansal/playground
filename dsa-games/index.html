@@ -23,29 +23,82 @@
     .xpbar i { display: block; height: 100%; background: var(--holo); }
     .badge-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 99px; background: var(--bad); color: #fff; font-size: 11.5px; padding: 0 5px; }
     .badge-n:empty { display: none; }
-    /* the island map: 25 tiles that always fit the screen */
-    .map { flex: 1 1 auto; min-height: 0; display: grid; gap: 8px; }
-    .isle {
-      position: relative; min-width: 0; min-height: 0; overflow: hidden; cursor: pointer; font: inherit; color: var(--ink); padding: 0;
-      background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; text-align: center;
-      transition: transform .2s, border-color .2s, box-shadow .2s;
+    /* the adventure map: an ocean of islands, one island per world, World 1 at the bottom */
+    .map {
+      --sea: #08202b; --sea-deep: #061316; --sand: #5d5440; --sand-edge: #7d7152; --wood: #0e1d24; --wood-dark: #03090b;
+      flex: 1 1 auto; min-height: 0; position: relative; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+      border: 1px solid var(--line); border-radius: 18px; background: var(--sea-deep);
+      scrollbar-width: thin; scrollbar-color: rgba(83, 142, 151, .4) transparent; -webkit-overflow-scrolling: touch;
     }
-    .isle > .in { container-type: size; position: absolute; inset: 0; }
-    .isle .box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqmin; padding: 4cqmin; }
-    .isle::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--holo); opacity: 0; transition: opacity .2s; }
-    .isle:hover, .isle:focus-visible { transform: translateY(-3px) rotate(-.8deg); border-color: var(--card-hover-border); box-shadow: var(--card-elevated-shadow); outline: none; }
-    .isle:hover::after, .isle:focus-visible::after { opacity: 1; }
-    .isle .n { position: absolute; top: 4cqmin; left: 5cqmin; font: 600 max(10px, 9cqmin) 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-300); }
-    .isle .done-mark { position: absolute; top: 3cqmin; right: 4cqmin; font-size: max(11px, 11cqmin); }
-    .isle .emo { font-size: clamp(16px, 22cqmin, 46px); line-height: 1.1; filter: var(--sticker-sm); white-space: nowrap; }
-    .isle .nm { font-weight: 800; font-size: clamp(10px, 11cqmin, 18px); line-height: 1.15; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .isle .pat { font: 500 clamp(9px, 7.5cqmin, 12px) 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-300); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .isle .bar { width: 70%; height: max(4px, 3cqmin); border-radius: 99px; background: rgba(83, 142, 151, .22); overflow: hidden; }
-    .isle .bar i { display: block; height: 100%; background: var(--gold); }
-    .isle.full { border-color: rgba(251, 191, 36, .55); background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, linear-gradient(135deg, rgba(251, 191, 36, .6), rgba(185, 166, 255, .4)) border-box; }
-    .isle.next { border-color: var(--lilac); box-shadow: 0 0 22px rgba(185, 166, 255, .35); animation: glowPulse 1.6s ease-in-out infinite; }
-    @container (max-height: 84px) { .isle .pat { display: none; } }
-    @container (max-height: 54px) { .isle .nm { display: none; } }
+    .track { position: relative; width: 100%;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M8 20q8-6 16 0t16 0M68 48q8-6 16 0t16 0' fill='none' stroke='%239CC2C8' stroke-opacity='.09' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 60% 40% at 50% 30%, rgba(83, 142, 151, .12), transparent 70%),
+        linear-gradient(0deg, #0a2733, var(--sea) 45%, #071a22); }
+    .isles { position: absolute; inset: 0; width: 100%; pointer-events: none; overflow: visible; }
+    .isles .shallow { fill: rgba(83, 142, 151, .16); }
+    .isles .shadow { fill: rgba(0, 0, 0, .5); }
+    .isles .sand { fill: var(--sand); stroke: var(--sand-edge); stroke-width: 2; }
+    .isles .grass { stroke: rgba(156, 194, 200, .14); stroke-width: 1.5; }
+    .decor { position: absolute; transform: translate(-50%, -50%); font-size: 30px; line-height: 1; pointer-events: none;
+      opacity: .7; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .5)); animation: drift 6s ease-in-out infinite; }
+    .trail { position: absolute; inset: 0; width: 100%; pointer-events: none; overflow: visible; }
+    .trail path { fill: none; stroke-linecap: round; }
+    .trail .road { stroke: rgba(0, 0, 0, .3); stroke-width: 9; }
+    .trail .dash { stroke: #9CC2C8; stroke-opacity: .7; stroke-width: 4; stroke-dasharray: 1 12; }
+    .trail .gold { stroke: var(--gold); stroke-width: 5; stroke-dasharray: 1 10; filter: drop-shadow(0 0 4px rgba(251, 191, 36, .8)); }
+    .trail .twig { stroke: #9CC2C8; stroke-opacity: .4; stroke-width: 5; stroke-dasharray: 1 9; }
+    .trail .twig-gold { stroke: var(--gold); stroke-width: 5; stroke-dasharray: 1 9; }
+    .wnode {
+      position: absolute; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%; padding: 0; cursor: pointer; z-index: 1;
+      display: grid; place-items: center; font: inherit; color: #fff;
+      background: radial-gradient(circle at 35% 28%, #1f3d47, #0b1a20 72%) padding-box, linear-gradient(135deg, #9CC2C8, #538e97 60%, #b9a6ff) border-box;
+      border: 3px solid transparent; box-shadow: 0 6px 0 var(--wood-dark), 0 12px 22px rgba(0, 0, 0, .5); transition: transform .18s;
+    }
+    .wnode:hover, .wnode:focus-visible { transform: translate(-50%, -50%) scale(1.08); outline: none; }
+    .wnode .we { font-size: 34px; line-height: 1; }
+    .wnode .wn { position: absolute; bottom: -8px; right: -8px; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center;
+      font: 800 13px 'JetBrains Mono', ui-monospace, monospace; color: #061316; background: var(--accent-200); border: 2px solid #061316; }
+    .wnode.full { background: radial-gradient(circle at 35% 28%, #1f3d47, #0b1a20 72%) padding-box, linear-gradient(135deg, #fde68a, #f59e0b) border-box; }
+    .wnode.done .wn { background: var(--gold); }
+    .wnode.cur { box-shadow: 0 6px 0 var(--wood-dark), 0 0 0 4px rgba(185, 166, 255, .45), 0 0 26px rgba(185, 166, 255, .55); }
+    .wnode .crown { position: absolute; right: -6px; top: -16px; font-size: 20px; transform: rotate(14deg); }
+    .wlabel { position: absolute; z-index: 1; display: grid; gap: 1px; max-width: calc(100% - 12px); pointer-events: none; line-height: 1.2;
+      padding: 4px 10px 5px; border-radius: 10px; background: rgba(8, 18, 24, .9); border: 1px solid var(--line);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .45); }
+    .wlabel.l { text-align: left; }
+    .wlabel.r { text-align: right; }
+    .wlabel b { font-size: 14px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wlabel small { font: 600 11px 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-300); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wlabel small i { font-style: normal; color: var(--gold); }
+    .node {
+      position: absolute; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; padding: 0; cursor: pointer;
+      display: grid; place-items: center; font: 800 18px 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-200);
+      background: radial-gradient(circle at 35% 30%, #1d3a44, #0b1a20 72%); border: 2px solid rgba(156, 194, 200, .55);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, .55), 0 7px 12px rgba(0, 0, 0, .4); transition: transform .18s, box-shadow .18s;
+    }
+    .node:hover, .node:focus-visible { transform: translate(-50%, -50%) scale(1.12); outline: none; }
+    .node.done { color: #6b3a00; border-color: #fff4c2; background: radial-gradient(circle at 35% 30%, #fff3b0, #f6b21b 72%); }
+    .node.next { color: #fff; border: 3px solid transparent; background: radial-gradient(circle at 35% 30%, #3b3170, #17142e 72%) padding-box, var(--holo) border-box;
+      animation: nextPulse 1.5s ease-in-out infinite; }
+    .node .sig { position: absolute; left: -8px; top: -8px; font-size: 13px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .4)); }
+    .node .crown { position: absolute; right: -8px; top: -12px; font-size: 15px; transform: rotate(14deg); }
+    .node .st { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); font-size: 11px; letter-spacing: -1px; white-space: nowrap;
+      padding: 0 3px; border-radius: 99px; background: rgba(0, 0, 0, .4); }
+    .node .st .off { filter: grayscale(1); opacity: .35; }
+    .me { position: absolute; translate: -50% -100%; font-size: 26px; line-height: 1; pointer-events: none; z-index: 2;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .45)); animation: hop 1.4s ease-in-out infinite; }
+    .map-top { position: absolute; left: 50%; transform: translateX(-50%); font: 600 12px 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-300); white-space: nowrap;
+      padding: 4px 12px; border-radius: 99px; background: rgba(8, 18, 24, .8); border: 1px solid var(--line); }
+    @keyframes nextPulse { 50% { box-shadow: 0 4px 0 rgba(0, 0, 0, .55), 0 0 0 6px rgba(185, 166, 255, .4), 0 0 22px rgba(185, 166, 255, .7); } }
+    .sk-node { position: absolute; left: 50%; width: 58px; height: 58px; border-radius: 50%; transform: translateX(-50%); }
+    .sk-node:nth-child(1) { bottom: 30px; margin-left: -70px; } .sk-node:nth-child(2) { bottom: 130px; margin-left: 40px; }
+    .sk-node:nth-child(3) { bottom: 230px; margin-left: 80px; } .sk-node:nth-child(4) { bottom: 330px; margin-left: -20px; }
+    .sk-node:nth-child(5) { bottom: 430px; margin-left: -90px; }
+    .pv-row { margin: 4px 0 14px; }
+    .pv-go { display: flex; gap: 8px; flex-wrap: wrap; }
+    @keyframes drift { 50% { transform: translate(-50%, calc(-50% - 6px)) rotate(-4deg); } }
+    @media (prefers-reduced-motion: reduce) { .decor, .me, .node.next { animation: none; } }
     /* world sheet */
     .wblurb { color: var(--ink-soft); margin-bottom: 10px; }
     .lvrows { display: grid; gap: 8px; }
@@ -101,8 +154,11 @@
       .lvrow .stages { font-size: 10px; letter-spacing: 0; }
       #rankPill { flex-shrink: 0; white-space: nowrap; }
       #rankPill .xpbar { width: 40px; }
-      .map { gap: 6px; }
-      .isle { border-radius: 12px; }
+      .map { border-radius: 14px; }
+      .wnode { width: 62px; height: 62px; }
+      .wnode .we { font-size: 28px; }
+      .node { width: 40px; height: 40px; font-size: 15px; }
+      .decor { font-size: 22px; }
     }
   </style>
 </head>
@@ -122,13 +178,13 @@
   <main class="wrap">
     <div class="hud">
       <span class="pill" id="rankPill"></span>
-      <span class="hud-sub">25 islands · <span id="lvCount">99</span> levels · tap an island</span>
+      <span class="hud-sub">25 islands · <span id="lvCount">99</span> levels · tap a level</span>
       <span class="grow"></span>
       <a class="btn small go" id="nextBtn" href="#">▶ Continue</a>
       <button class="btn small alt" id="gardenBtn" type="button" aria-label="Memory garden">🌱<span class="lbl"> Garden</span> <span class="badge-n" id="dueBadge"></span></button>
       <button class="btn small alt" id="moreBtn" type="button" aria-label="How it works">❔</button>
     </div>
-    <nav class="map" id="map" aria-label="Islands" style="grid-template-columns: repeat(5, minmax(0, 1fr))"><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span></nav>
+    <nav class="map" id="map" aria-label="Adventure path"><span class="sk sk-node" aria-hidden="true"></span><span class="sk sk-node" aria-hidden="true"></span><span class="sk sk-node" aria-hidden="true"></span><span class="sk sk-node" aria-hidden="true"></span><span class="sk sk-node" aria-hidden="true"></span></nav>
   </main>
 
   <div class="bg-glow-tl" aria-hidden="true"></div>
@@ -170,65 +226,187 @@
         Kit.sheet(`${w.emo} World ${w.n} · ${w.name}`, box, { onClose: () => { openWorld = null; } });
       }
 
+      /* ---------- the adventure path ---------- */
+      const ROW = 176, PAD_TOP = 70, PAD_BOT = 30, COL = 640;
+      // island land tints at night: pine, sea-green, moss, teal, olive (repeat)
+      const LAND = [['#24493c', '#14291f'], ['#1f4640', '#112622'], ['#2c4a34', '#18291c'], ['#1c4247', '#0f2427'], ['#33452f', '#1c2719']];
+      // smooth closed blob through jittered points around an ellipse (same seed → same shape)
+      function blob(cx, cy, rx, ry, seed, grow = 0) {
+        const n = 12, pts = [];
+        for (let k = 0; k < n; k++) {
+          const a = (k / n) * Math.PI * 2;
+          const j = 1 + 0.07 * Math.sin(seed * 2.3 + a * 3) + 0.05 * Math.cos(seed * 1.7 + a * 5);
+          pts.push([cx + (rx * j + grow) * Math.cos(a), cy + (ry * j + grow) * Math.sin(a)]);
+        }
+        let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+        for (let k = 0; k < n; k++) {
+          const p0 = pts[(k - 1 + n) % n], p1 = pts[k], p2 = pts[(k + 1) % n], p3 = pts[(k + 2) % n];
+          const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+          d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+        }
+        return d + 'Z';
+      }
+      const graphemes = (t) => (typeof Intl !== 'undefined' && Intl.Segmenter
+        ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t), (x) => x.segment) : Array.from(t));
+      let lastWidth = 0, firstDraw = true;
+
+      function preview(lv, tag) {
+        const got = Kit.store.stars(lv.id);
+        const play = h('a', { class: 'btn go', href: lv.href }, finished(lv) ? (got < 3 ? '▶ Replay for ⭐⭐⭐' : '▶ Replay') : '▶ Play');
+        const all = h('button', { class: 'btn alt', type: 'button' }, `${lv.world.emo} All World ${lv.world.n} levels`);
+        const box = h('div', null, h('div', { class: 'lvrows pv-row' }, levelRow(lv)), h('div', { class: 'pv-go' }, play, all));
+        const sh = Kit.sheet(`Level ${tag} · ${lv.name}`, box);
+        all.addEventListener('click', () => { sh.close(); showWorld(lv.world); });
+        play.focus();
+      }
+
       function drawMap() {
         const map = $('#map');
-        map.innerHTML = '';
+        const width = map.clientWidth;
+        if (!width) return;
+        lastWidth = width;
+        const keep = firstDraw ? null : map.scrollHeight - map.scrollTop;
         let stars = 0, crowns = 0, total = 0, next = null;
-        W.forEach((w) => {
+
+        // bottom-up: one big node per world on the main trail, alternating sides;
+        // its problems branch off toward the other side
+        const colW = Math.min(width, COL), x0 = (width - colW) / 2;
+        const small = colW < 460;
+        const WR = small ? 31 : 36, edge = WR + (small ? 14 : 30);
+        const H = PAD_BOT + W.length * ROW + PAD_TOP;
+        const top = (v) => H - v;
+        const worlds = W.map((w, i) => {
           const ws = w.levels.reduce((a, lv) => a + Kit.store.stars(lv.id), 0);
           const wc = w.levels.filter((lv) => Kit.store.crown(lv.id)).length;
           stars += ws; crowns += wc; total += w.levels.length;
-          const max = w.levels.length * 3;
-          const nextLv = w.levels.find((lv) => !finished(lv));
-          if (!next && nextLv) next = nextLv;
-          const b = h('button', { type: 'button', class: 'isle' + (ws === max ? ' full' : ''), 'aria-label': `World ${w.n}: ${w.name}, ${ws} of ${max} stars`, html: '<span class="in"><span class="box">' +
-            `<span class="n">${w.n}</span>${ws === max ? `<span class="done-mark">${wc === w.levels.length ? '👑' : '✅'}</span>` : ''}` +
-            `<span class="emo">${w.emo}</span><span class="nm">${w.name}</span><span class="pat">${w.pattern}</span>` +
-            `<span class="bar"><i style="width:${(ws / max) * 100}%"></i></span></span></span>` });
-          b.dataset.world = w.slug;
-          b.addEventListener('click', () => { sfx.pop(); showWorld(w); });
-          map.append(b);
+          const dir = i % 2 ? -1 : 1;                       // +1: world node on the left, branch grows right
+          const x = dir > 0 ? x0 + edge : x0 + colW - edge;
+          const y = PAD_BOT + i * ROW + ROW * 0.55;
+          const room = colW - 2 * edge - WR - (small ? 20 : 34);
+          const step = Math.min(small ? 70 : 110, room / Math.max(1, w.levels.length - 0.5));
+          const lvls = w.levels.map((lv, j) => {
+            const fin = finished(lv);
+            if (!next && !fin) next = lv;
+            return { lv, j, fin, x: x + dir * (WR + 16 + step * (j + 0.5)), y: y + 10 + j * 9 };
+          });
+          return { w, i, x, y, dir, ws, wc, max: w.levels.length * 3, lvls, done: lvls.every((l) => l.fin) };
         });
+
+        const track = h('div', { class: 'track', style: `height:${H}px` });
+        // islands: shallow water ring, shadow, sand beach, grass
+        let isl = '';
+        worlds.forEach((o) => {
+          const last = o.lvls[o.lvls.length - 1];
+          const xs = [o.x - o.dir * (WR + 14), last.x + o.dir * 34];
+          const cxI = (xs[0] + xs[1]) / 2, rx = Math.abs(xs[1] - xs[0]) / 2 + 8;
+          const cyI = top(o.y + 12), ry = small ? 58 : 62;
+          const [g1, g2] = LAND[o.i % LAND.length];
+          isl += `<defs><radialGradient id="g${o.i}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="${g1}"/><stop offset="1" stop-color="${g2}"/></radialGradient></defs>` +
+            `<path class="shallow" d="${blob(cxI, cyI, rx, ry, o.i, 16)}"/>` +
+            `<path class="shadow" d="${blob(cxI, cyI + 9, rx, ry, o.i, 2)}"/>` +
+            `<path class="sand" d="${blob(cxI, cyI, rx, ry, o.i, 2)}"/>` +
+            `<path class="grass" fill="url(#g${o.i})" d="${blob(cxI - 2, cyI - 5, rx - 12, ry - 13, o.i)}"/>`;
+        });
+        track.insertAdjacentHTML('beforeend', `<svg class="isles" viewBox="0 0 ${width} ${H}" height="${H}" aria-hidden="true">${isl}</svg>`);
+        // one world emoji tucked in the empty corner above each branch
+        const deco = graphemesCache();
+        worlds.forEach((o) => {
+          const em = deco[o.w.slug];
+          const far = o.dir > 0 ? x0 + colW - 26 : x0 + 26;
+          track.append(h('span', { class: 'decor', style: `left:${far}px;top:${top(o.y + ROW * 0.36)}px;animation-delay:${-(o.i % 6)}s`, 'aria-hidden': 'true' }, em[o.i % em.length]));
+        });
+        // main trail between worlds, twigs out to the problems
+        const P = (v) => v.toFixed(1);
+        const curve = (a, b) => `M${P(a.x)} ${P(top(a.y))} C${P(a.x)} ${P(top(a.y) - (b.y - a.y) * 0.55)} ${P(b.x)} ${P(top(b.y) + (b.y - a.y) * 0.55)} ${P(b.x)} ${P(top(b.y))}`;
+        let road = '', gold = '', twig = '', twigGold = '';
+        worlds.forEach((o, i) => {
+          if (i + 1 < worlds.length) {
+            const d = curve(o, worlds[i + 1]);
+            road += d;
+            if (o.done && worlds[i + 1].lvls.some((l) => l.fin)) gold += d;
+          }
+          let prev = o;
+          o.lvls.forEach((l) => {
+            const d = `M${P(prev.x)} ${P(top(prev.y))} L${P(l.x)} ${P(top(l.y))}`;
+            twig += d;
+            if (l.fin) twigGold += d;
+            prev = l;
+          });
+        });
+        track.insertAdjacentHTML('beforeend', `<svg class="trail" viewBox="0 0 ${width} ${H}" height="${H}" aria-hidden="true">` +
+          `<path class="road" d="${road}"/><path class="dash" d="${road}"/>${gold ? `<path class="gold" d="${gold}"/>` : ''}` +
+          `<path class="twig" d="${twig}"/>${twigGold ? `<path class="twig-gold" d="${twigGold}"/>` : ''}</svg>`);
+
+        const starRow = (got) => [1, 2, 3].map((k) => `<span class="${k <= got ? '' : 'off'}">⭐</span>`).join('');
+        worlds.forEach((o) => {
+          const cur = next && next.world === o.w;
+          const full = o.ws === o.max;
+          const wb = h('button', { type: 'button', class: 'wnode' + (o.done ? ' done' : '') + (cur ? ' cur' : '') + (full ? ' full' : ''),
+            style: `left:${o.x}px;top:${top(o.y)}px`,
+            'aria-label': `World ${o.w.n}: ${o.w.name}, ${o.w.pattern}, ${o.ws} of ${o.max} stars. Show its levels`,
+            html: `<span class="we" aria-hidden="true">${deco[o.w.slug][0] || o.w.n}</span><span class="wn" aria-hidden="true">${o.w.n}</span>` +
+              (full && o.wc === o.w.levels.length ? '<span class="crown" aria-hidden="true">👑</span>' : '') });
+          wb.addEventListener('click', () => { sfx.pop(); showWorld(o.w); });
+          const side = o.dir > 0 ? `left:${Math.max(6, o.x - WR - 8)}px` : `right:${Math.max(6, width - o.x - WR - 8)}px`;
+          const lab = h('span', { class: 'wlabel' + (o.dir > 0 ? ' l' : ' r'), style: `${side};top:${top(o.y) + WR + 7}px`, 'aria-hidden': 'true',
+            html: `<b>${o.w.name}</b><small>${o.w.pattern} · <i>⭐ ${o.ws}/${o.max}</i></small>` });
+          track.append(wb, lab);
+          o.lvls.forEach((l) => {
+            const got = Kit.store.stars(l.lv.id);
+            const crown = Kit.store.crown(l.lv.id);
+            const isNext = next && l.lv.id === next.id;
+            const b = h('button', { type: 'button', class: 'node' + (l.fin ? ' done' : '') + (isNext ? ' next' : ''), style: `left:${l.x}px;top:${top(l.y)}px`,
+              title: `${l.lv.name} · World ${o.w.n}`,
+              'aria-label': `World ${o.w.n} level ${l.j + 1}: ${l.lv.name}, ${got} of 3 stars${crown ? ', crowned' : ''}${isNext ? ', up next' : ''}`,
+              html: `${l.j + 1}${l.lv.sig ? '<span class="sig" aria-hidden="true">🎮</span>' : ''}${crown ? '<span class="crown" aria-hidden="true">👑</span>' : ''}` +
+                `<span class="st" aria-hidden="true">${starRow(got)}</span>` });
+            b.addEventListener('click', () => { sfx.pop(); preview(l.lv, `${o.w.n}.${l.j + 1}`); });
+            track.append(b);
+          });
+        });
+
+        const xp = Kit.store.totalXp();
+        const r = Math.min(Math.floor(xp / 250), RANKS.length - 1);
+        const nextPt = next && worlds.flatMap((o) => o.lvls).find((l) => l.lv.id === next.id);
+        if (nextPt) track.append(h('span', { class: 'me', title: 'You are here', style: `left:${nextPt.x}px;top:${top(nextPt.y) - 26}px` }, graphemes(RANKS[r])[0]));
+        track.append(h('span', { class: 'map-top', style: `top:${PAD_TOP / 2 - 8}px`, 'aria-hidden': 'true' }, next ? '🏁 summit: all 25 patterns' : '🏆 summit reached'));
+
+        map.replaceChildren(track);
+        if (firstDraw) {
+          map.scrollTop = nextPt ? top(nextPt.y) - map.clientHeight * 0.55 : 0;
+          firstDraw = false;
+        } else map.scrollTop = map.scrollHeight - keep;
+
         if (next) {
-          const nb = map.querySelector(`[data-world="${next.world.slug}"]`);
-          if (nb) nb.classList.add('next');
           $('#nextBtn').href = next.href;
-          $('#nextBtn').textContent = Kit.store.totalXp() ? `▶ ${next.name}` : '▶ Start';
+          $('#nextBtn').textContent = xp ? `▶ ${next.name}` : '▶ Start';
           $('#nextBtn').title = `World ${next.world.n} · ${next.name}`;
         } else { $('#nextBtn').hidden = true; }
         $('#totalStars').textContent = `⭐ ${stars}/${total * 3}`;
         $('#crowns').textContent = `👑 ${crowns}/${total}`;
         $('#lvCount').textContent = total;
-        const xp = Kit.store.totalXp();
-        const r = Math.min(Math.floor(xp / 250), RANKS.length - 1);
         const pct = r === RANKS.length - 1 ? 100 : ((xp % 250) / 250) * 100;
         $('#rankPill').innerHTML = `${RANKS[r]}<span class="xpbar"><i style="width:${pct}%"></i></span>`;
         $('#xpPill').innerHTML = `✨ <b>${xp}</b> XP`;
         const due = Memory.due().length;
         $('#dueBadge').textContent = due ? String(due) : '';
-        layoutMap();
       }
 
-      /* pick the column count that makes the biggest tiles while all 25 fit */
-      function layoutMap() {
-        const map = $('#map');
-        const n = map.children.length;
-        if (!n) return;
-        const gap = parseFloat(getComputedStyle(map).rowGap) || 8;
-        const Wd = map.clientWidth;
-        const Ht = map.clientHeight;
-        let best = { s: 0, c: 5, r: 5 };
-        for (let c = 1; c <= n; c++) {
-          const r = Math.ceil(n / c);
-          const w = (Wd - gap * (c - 1)) / c;
-          const hh = (Ht - gap * (r - 1)) / r;
-          const s = Math.min(w, hh * 1.2);
-          if (s > best.s) best = { s, c, r };
-        }
-        map.style.gridTemplateColumns = `repeat(${best.c}, minmax(0, 1fr))`;
-        map.style.gridTemplateRows = `repeat(${best.r}, minmax(0, 1fr))`;
+      let decoCache = null;
+      function graphemesCache() {
+        if (!decoCache) { decoCache = {}; W.forEach((w) => { decoCache[w.slug] = graphemes(w.emo).filter((c) => c.trim()); }); }
+        return decoCache;
       }
-      new ResizeObserver(layoutMap).observe($('#map'));
+
+      // the trail depends on width: redraw when it changes, keeping the scroll spot
+      let rz = 0;
+      new ResizeObserver(() => {
+        if (Math.abs($('#map').clientWidth - lastWidth) < 2) return;
+        cancelAnimationFrame(rz);
+        rz = requestAnimationFrame(drawMap);
+      }).observe($('#map'));
+      // coming back from a level (back button / bfcache): refresh stars
+      addEventListener('pageshow', (e) => { if (e.persisted) drawMap(); });
 
       function gardenSheet() {
         const all = Memory.all();
