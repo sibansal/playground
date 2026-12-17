@@ -789,3 +789,22 @@ body.app .stage > .sim-input, body.app .stage > .sim-board, body.app .stage > .s
 /* long simulator lists (5+ items) flow into columns instead of one tall tower */
 body.app .sim-list:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); width: 100%; }
 body.app .sim-list:has(> :nth-child(5)) .sim-item { min-width: 0; overflow-wrap: anywhere; }
+
+/* Python download bar (Kit.pyLoad): fixed at the top while Pyodide downloads and starts */
+.py-load {
+  position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; z-index: 120; transform: translate(-50%, -16px);
+  width: min(420px, calc(100vw - 20px)); padding: 8px 12px 9px; border-radius: 14px;
+  border: 1px solid var(--pill-border); background: rgba(6, 19, 22, 0.94); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+}
+.py-load.on { opacity: 1; transform: translate(-50%, 0); }
+.py-load-txt { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--accent-100); }
+.py-load-txt b { font-weight: 600; white-space: nowrap; }
+.py-load-txt small { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.py-load-bar { display: block; height: 5px; margin-top: 6px; border-radius: 99px; background: rgba(83, 142, 151, 0.2); overflow: hidden; }
+.py-load-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--primary), var(--accent-200)); transition: width .2s linear; }
+.py-load.done .py-load-bar i { background: #34d399; }
+.py-load.fail { border-color: rgba(248, 113, 113, 0.5); }
+.py-load.fail .py-load-txt { color: #fecaca; }
+.py-load.fail .py-load-bar { display: none; }

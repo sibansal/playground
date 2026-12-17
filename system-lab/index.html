@@ -10,12 +10,16 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗️</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="css/lab.css">
 </head>
 
 <body class="app">
+  <div class="page-load" aria-hidden="true"></div>
+  <div class="page-load-note" role="status">Slow connection · still loading…</div>
+  <script>addEventListener('load', function () { document.documentElement.classList.add('loaded'); });</script>
   <div class="bg-glow-tl" aria-hidden="true"></div>
   <div class="bg-glow-br" aria-hidden="true"></div>
   <div class="bg-grid-faint" aria-hidden="true"></div>
@@ -29,7 +33,14 @@
     <a class="icon-btn" id="deckBtn" href="#/deck" title="Your concept cards" aria-label="Concept cards">🃏</a>
   </header>
 
-  <main id="view" tabindex="-1"></main>
+  <main id="view" tabindex="-1">
+    <div class="sk-page" aria-hidden="true">
+      <span class="sk sk-h1"></span>
+      <span class="sk sk-line sk-w50"></span>
+      <div class="sk-row"><span class="sk sk-btn"></span><span class="sk sk-btn"></span></div>
+      <div class="sk-grid"><div class="sk-card"><span class="sk sk-ico"></span><span class="sk sk-title"></span><span class="sk sk-line sk-w70"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w50"></span></div><div class="sk-card"><span class="sk sk-ico"></span><span class="sk sk-title"></span><span class="sk sk-line sk-w70"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w50"></span></div><div class="sk-card"><span class="sk sk-ico"></span><span class="sk sk-title"></span><span class="sk sk-line sk-w70"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w50"></span></div><div class="sk-card"><span class="sk sk-ico"></span><span class="sk sk-title"></span><span class="sk sk-line sk-w70"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w50"></span></div><div class="sk-card"><span class="sk sk-ico"></span><span class="sk sk-title"></span><span class="sk sk-line sk-w70"></span><span class="sk sk-line sk-w90"></span><span class="sk sk-line sk-w50"></span></div></div>
+    </div>
+  </main>
 
   <noscript><p class="noscript">System Lab needs JavaScript to run the simulator.</p></noscript>
 

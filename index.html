@@ -11,14 +11,16 @@
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23538e97' stroke-width='2'><path d='M4 17l6-6-6-6M12 19h8'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/main.css">
 </head>
 
 <body>
+  <div class="page-load" aria-hidden="true"></div>
+  <div class="page-load-note" role="status">Slow connection · still loading…</div>
+  <script>addEventListener('load', function () { document.documentElement.classList.add('loaded'); });</script>
 
   <!-- Ambient Glow Layers (sibansal v3.0 BgGlow) -->
   <div class="bg-glow-tl" aria-hidden="true"></div>

@@ -9,7 +9,8 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
   <meta name="theme-color" content="#061316">
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="css/games.css">
@@ -107,6 +108,9 @@
 </head>
 
 <body class="app hub">
+  <div class="page-load" aria-hidden="true"></div>
+  <div class="page-load-note" role="status">Slow connection · still loading…</div>
+  <script>addEventListener('load', function () { document.documentElement.classList.add('loaded'); });</script>
   <header class="topbar">
     <a class="back" href="../index.html" aria-label="Back to the playground">←<span class="lbl"> Playground</span></a>
     <h1>DSA <span class="holo-text">Adventure</span></h1>
@@ -124,7 +128,7 @@
       <button class="btn small alt" id="gardenBtn" type="button" aria-label="Memory garden">🌱<span class="lbl"> Garden</span> <span class="badge-n" id="dueBadge"></span></button>
       <button class="btn small alt" id="moreBtn" type="button" aria-label="How it works">❔</button>
     </div>
-    <nav class="map" id="map" aria-label="Islands"></nav>
+    <nav class="map" id="map" aria-label="Islands" style="grid-template-columns: repeat(5, minmax(0, 1fr))"><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span><span class="sk sk-tile" aria-hidden="true"></span></nav>
   </main>
 
   <div class="bg-glow-tl" aria-hidden="true"></div>
