@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>DSA Adventure</title>
+  <meta name="description" content="Hands-on games that teach the 25 DSA patterns: play it, earn the rule card, teach the robot, beat the boss, code it, remember it.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#061316">
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="css/games.css">
+</head>
+
+<body class="app">
+  <main class="wrap">
+    <section class="card intro" id="intro">
+      <div class="big">🏝️</div>
+      <h2 class="holo-text">Loading island…</h2>
+    </section>
+
+    <section id="play" hidden>
+      <div class="round" id="round"></div>
+      <div class="card stage" id="stage"></div>
+      <div class="guide">
+        <div class="owl" aria-hidden="true">🦉</div>
+        <div class="bubble" aria-live="polite">
+          <p id="say"></p>
+          <p id="question"></p>
+          <p id="hint"></p>
+        </div>
+        <button class="icon-btn speak" id="speak" type="button" title="Read this to me">🔈</button>
+      </div>
+      <div class="choices" id="choices"></div>
+    </section>
+
+    <details class="card grownups" id="grownups"></details>
+  </main>
+
+  <script src="../js/dsa-data.js"></script>
+  <script src="js/kit.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/memory.js"></script>
+  <script src="js/lesson.js"></script>
+  <script src="js/worlds.js"></script>
+  <script src="js/pyprelude.js"></script>
+  <script src="js/pyrun.js"></script>
+  <script src="js/answers.js"></script>
+  <script src="js/boards.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+
+</html>

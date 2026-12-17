@@ -118,140 +118,42 @@
           <p>Interactive tools you can actually play with and step through.</p>
         </div>
 
-        <!-- Featured Lab: DSA Pattern Lab -->
-        <div class="tilt-wrap" data-tilt>
-          <div class="tilt-inner">
-            <article class="feature-card">
-              <div class="feature-main">
-                <div>
-                  <div class="feature-badge-row">
-                    <span class="tag-pill">
-                      <span class="green-dot" style="width:6px;height:6px;"></span>
-                      Live Interactive Lab
-                    </span>
-                    <span class="tag-mono">Algorithms</span>
-                  </div>
-
-                  <h3>DSA Pattern Lab</h3>
-                  <p>
-                    Learn the 25 core DSA patterns through problem-driven visualizations.
-                    Step through the algorithm, understand the invariant, follow the flow,
-                    and connect the pattern to real problems.
-                  </p>
-
-                  <div class="stats-row">
-                    <div class="stat-item">
-                      <strong>25</strong>
-                      <span>Patterns</span>
-                    </div>
-                    <div class="stat-item">
-                      <strong>99</strong>
-                      <span>Problems</span>
-                    </div>
-                    <div class="stat-item">
-                      <strong>Step-by-Step</strong>
-                      <span>Simulations</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <a class="btn btn-primary" href="./dsa_25_patterns_all_article_problems_interactive.html">
-                    <span>Open DSA Playground</span>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
-                      <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                  </a>
-                </div>
-              </div>
-
-              <!-- Interactive Mock Terminal / Simulation Preview -->
-              <div class="feature-side">
-                <div class="mock-window">
-                  <div class="mock-header">
-                    <div class="mock-dots">
-                      <span></span><span></span><span></span>
-                    </div>
-                    <span class="mock-title">two_pointers_sim.ts</span>
-                  </div>
-                  <div class="mock-body">
-                    <div class="mock-step">
-                      <span class="mock-step-num">01</span>
-                      <span>Initialize <code>left = 0, right = 4</code></span>
-                    </div>
-                    <div class="mock-array">
-                      <div class="mock-cell active">1 [L]</div>
-                      <div class="mock-cell">2</div>
-                      <div class="mock-cell">3</div>
-                      <div class="mock-cell">4</div>
-                      <div class="mock-cell active">5 [R]</div>
-                    </div>
-                    <div class="mock-step">
-                      <span class="mock-step-num">02</span>
-                      <span>Evaluate invariant: <code>sum = 6 == target</code></span>
-                    </div>
-                    <div class="mock-console">
-                      ✓ Pattern invariant satisfied: [1, 5]
-                    </div>
-                  </div>
-                </div>
-                <p
-                  style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted);margin:16px 2px 0;text-align:center;">
-                  Pattern → Thinking → Flow → Simulation
-                </p>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <!-- Future Labs Grid -->
-        <div class="section-header" style="margin-top: 60px; margin-bottom: 20px;">
-          <div class="section-title-wrap">
-            <span class="section-bar"></span>
-            <h2>More Coming</h2>
-          </div>
-          <p>The playground will grow over time with interactive systems and developer tools.</p>
-        </div>
-
-        <div class="cards-grid">
-          <!-- Hard DSA Lab Card -->
+        <div class="cards-grid two">
+          <!-- DSA Hub Card -->
           <div class="tilt-wrap" data-tilt>
             <div class="tilt-inner">
-              <article class="card card-interactive"
-                onclick="window.location.href='./dsa_25_patterns_hard_interactive.html';" style="cursor: pointer;">
+              <a class="card card-interactive" href="./dsa.html">
                 <div>
                   <div class="card-icon-wrap">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                       stroke-linecap="round" stroke-linejoin="round">
-                      <polygon
-                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-                      </polygon>
+                      <circle cx="6" cy="6" r="2.5"></circle>
+                      <circle cx="18" cy="6" r="2.5"></circle>
+                      <circle cx="12" cy="18" r="2.5"></circle>
+                      <path d="M7.5 8l3.5 7.5M16.5 8L13 15.5M8.5 6h7"></path>
                     </svg>
                   </div>
-                  <h3><a href="./dsa_25_patterns_hard_interactive.html"
-                      style="color: inherit; text-decoration: none;">DSA Hard Lab</a></h3>
-                  <p>75 curated free LeetCode Hard problems across all 25 core patterns (3 per pattern). Interactive
-                    simulation engine, state invariants, and step-by-step logic.</p>
+                  <h3>DSA Hub</h3>
+                  <p>Master the 25 core DSA patterns three ways: a hands-on pattern game, a 99-problem lab with
+                    step-by-step simulations, and a 75-problem hard lab.</p>
                 </div>
                 <div class="card-footer">
-                  <a class="btn btn-primary" href="./dsa_25_patterns_hard_interactive.html"
-                    onclick="event.stopPropagation(); window.location.href='./dsa_25_patterns_hard_interactive.html';"
-                    style="padding: 8px 14px; font-size: 13px;">
-                    <span>Open Hard Lab</span>
+                  <span class="btn btn-primary" style="padding: 8px 14px; font-size: 13px;">
+                    <span>Open DSA Hub</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                       stroke-linecap="round" stroke-linejoin="round">
                       <line x1="5" y1="12" x2="19" y2="12"></line>
                       <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
-                  </a>
-                  <span class="tag-mono">75 Hard</span>
+                  </span>
+                  <span class="status-live">
+                    <span class="green-dot" style="width:6px;height:6px;"></span>
+                    Live
+                  </span>
                 </div>
-              </article>
+              </a>
             </div>
           </div>
-
           <!-- Systems Card -->
           <div class="tilt-wrap" data-tilt>
             <div class="tilt-inner">
