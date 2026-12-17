@@ -657,3 +657,33 @@ footer {
     font-size: 42px;
   }
 }
+
+/* Linked cards and two-column grid */
+a.card {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.card:focus-visible {
+  outline: 2px solid var(--accent-300);
+  outline-offset: 3px;
+}
+
+.status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent-300);
+}
+
+.cards-grid.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 600px) {
+  .cards-grid.two {
+    grid-template-columns: 1fr;
+  }
+}
