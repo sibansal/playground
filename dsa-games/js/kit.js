@@ -134,7 +134,7 @@
 
   function hud() {
     const xp = $('#xpPill');
-    if (xp) xp.innerHTML = `✨ <b>${store.totalXp()}</b> XP`;
+    if (xp) { xp.innerHTML = `✨ <b>${store.totalXp()}</b><span class="xp-l"> XP</span>`; xp.title = store.totalXp() + ' XP'; }
     const c = $('#combo');
     if (c) { c.hidden = state.combo < 2; c.innerHTML = `🔥 x${state.combo}`; }
     const hearts = $('#hearts');
@@ -583,6 +583,34 @@
     document.addEventListener('focusout', () => setTimeout(kb, 50));
   }
 
+  /* ---------- Phones: show what is cut off ----------
+     Scrollable boxes get .more-b (a fade) while there is more below. The coach bubble, when its text
+     does not fit, shows "more" and expands in place on tap; a new message closes it again. */
+  function phoneFit() {
+    const SCROLLERS = '.bubble, .stage-robot .palette, .stage-robot .code-panel, .stage-robot .robot-side';
+    const mark = (el) => {
+      const more = el.scrollHeight - el.scrollTop - el.clientHeight > 4;
+      el.classList.toggle('more-b', more && !el.classList.contains('open'));
+      if (el.classList.contains('bubble')) el.classList.toggle('can-open', el.classList.contains('open') || el.scrollHeight > el.clientHeight + 4);
+    };
+    let raf = 0;
+    const scan = () => { raf = 0; document.querySelectorAll(SCROLLERS).forEach(mark); };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(scan); };
+    document.addEventListener('scroll', (e) => { if (e.target.matches && e.target.matches(SCROLLERS)) mark(e.target); }, true);
+    addEventListener('resize', ask);
+    new MutationObserver((list) => {
+      list.forEach((m) => { const b = m.target.closest && m.target.closest('.bubble'); if (b && b.classList.contains('open') && m.type !== 'attributes') b.classList.remove('open'); });
+      ask();
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('.bubble.can-open');
+      if (b && !e.target.closest('a, button')) { b.classList.toggle('open'); b.scrollTop = 0; ask(); return; }
+      const sub = e.target.closest('.stage-code .stage-sub');
+      if (sub) { sub.classList.toggle('open'); ask(); }
+    });
+    ask();
+  }
+
   /* ---------- Page chrome ---------- */
   function init(opts) {
     state.opts = opts;
@@ -597,6 +625,7 @@
       h('button', { class: 'icon-btn', id: 'readBtn', type: 'button', title: 'Read to me', 'aria-pressed': String(prefs.readAloud) }, '🗣️'),
       h('button', { class: 'icon-btn', id: 'muteBtn', type: 'button', title: 'Sound on/off', 'aria-pressed': String(!prefs.muted) }, prefs.muted ? '🔇' : '🔊'));
     document.body.prepend(top);
+    phoneFit();
     // shared lab background: teal glows + faint grid
     ['bg-glow-tl', 'bg-glow-br', 'bg-grid-faint'].forEach((c) => document.body.prepend(h('div', { class: c, 'aria-hidden': 'true' })));
     // Byte, the guide

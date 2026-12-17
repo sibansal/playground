@@ -530,8 +530,8 @@
     });
     const drawTabs = () => {
       tabs.innerHTML = '';
-      [['py', '🐍 Python'], ['js', '🟨 JavaScript']].filter(([k]) => langs.includes(k)).forEach(([k, label]) => {
-        const b = h('button', { type: 'button', role: 'tab', class: 'tab' + (k === lang ? ' on' : ''), 'aria-selected': String(k === lang) }, label);
+      [['py', '🐍 ', 'Python', 'Py'], ['js', '🟨 ', 'JavaScript', 'JS']].filter(([k]) => langs.includes(k)).forEach(([k, ico, long, short]) => {
+        const b = h('button', { type: 'button', role: 'tab', class: 'tab' + (k === lang ? ' on' : ''), 'aria-selected': String(k === lang), 'aria-label': long }, ico, h('span', { class: 'long' }, long), h('span', { class: 'short' }, short));
         b.addEventListener('click', () => {
           if (k === lang) return;
           drafts[lang] = ed.ta.value;
