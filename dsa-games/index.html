@@ -95,21 +95,31 @@
     .sk-node:nth-child(1) { bottom: 30px; margin-left: -70px; } .sk-node:nth-child(2) { bottom: 130px; margin-left: 40px; }
     .sk-node:nth-child(3) { bottom: 230px; margin-left: 80px; } .sk-node:nth-child(4) { bottom: 330px; margin-left: -20px; }
     .sk-node:nth-child(5) { bottom: 430px; margin-left: -90px; }
-    .pv-row { margin: 4px 0 14px; }
-    .pv-go { display: flex; gap: 8px; flex-wrap: wrap; }
+    /* map tooltip: hover / keyboard focus on desktop, first tap on touch */
+    .tip {
+      position: absolute; z-index: 5; width: max-content; max-width: min(300px, calc(100% - 16px)); padding: 10px 12px 11px; border-radius: 14px;
+      background: #0a171d; border: 1px solid var(--line-strong, rgba(132, 190, 194, .5)); box-shadow: 0 14px 34px rgba(0, 0, 0, .55);
+      color: var(--ink); font-size: 13px; line-height: 1.4; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .14s, transform .14s;
+    }
+    .tip.on { opacity: 1; transform: none; }
+    .tip.touch { pointer-events: auto; }
+    .tip::after { content: ''; position: absolute; left: var(--ax, 50%); width: 10px; height: 10px; margin-left: -6px; background: inherit;
+      border: inherit; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+    .tip.above::after { bottom: -6px; }
+    .tip.below::after { top: -6px; transform: rotate(225deg); }
+    .tip .k { font: 600 10.5px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-300); }
+    .tip b.t { display: block; font-size: 15px; font-weight: 800; color: #fff; margin: 1px 0 3px; }
+    .tip .lc { color: var(--ink-soft); }
+    .tip .tag { margin-left: 4px; }
+    .tip .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 7px; }
+    .tip .stars .off, .tip .stages .off { filter: grayscale(1); opacity: .3; }
+    .tip .stages { font-size: 12px; letter-spacing: 1px; }
+    .tip .blurb { color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .tip .hint { margin-top: 8px; font: 600 11.5px 'JetBrains Mono', ui-monospace, monospace; color: var(--lilac); }
+    .tip .btn { margin-top: 9px; width: 100%; min-height: 36px; padding: 6px 12px; font-size: 14px; }
+    .tip.touch .hint, .tip:not(.touch) .btn { display: none; }
     @keyframes drift { 50% { transform: translate(-50%, calc(-50% - 6px)) rotate(-4deg); } }
     @media (prefers-reduced-motion: reduce) { .decor, .me, .node.next { animation: none; } }
-    /* world sheet */
-    .wblurb { color: var(--ink-soft); margin-bottom: 10px; }
-    .lvrows { display: grid; gap: 8px; }
-    .lvrow { display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: center; text-decoration: none; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; transition: border-color .2s, transform .2s; }
-    .lvrow:hover, .lvrow:focus-visible { border-color: var(--card-hover-border); transform: translateX(3px); outline: none; }
-    .lvrow .art { width: 56px; height: 56px; grid-row: 1 / 3; }
-    .lvrow h3 { font-size: 16.5px; font-weight: 800; color: #fff; }
-    .lvrow .lc { font-size: 13px; color: var(--ink-soft); }
-    .lvrow .stars { grid-row: 1; grid-column: 3; font-size: 15px; letter-spacing: 1px; text-align: right; white-space: nowrap; }
-    .lvrow .stages { grid-row: 2; grid-column: 3; font-size: 12px; letter-spacing: 1px; text-align: right; white-space: nowrap; }
-    .lvrow .sig { color: var(--lilac); font-size: 11px; font-family: 'JetBrains Mono', ui-monospace, monospace; margin-left: 6px; }
     .tag { display: inline-block; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; border: 1px solid; }
     /* garden sheet */
     .garden-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -127,31 +137,12 @@
     .review-card { max-width: 560px; width: 100%; }
     .review-card .stage-title { margin-bottom: 8px; }
     .review-card .choices { margin-top: 16px; }
-    @media (max-height: 720px) {
-      .lvrow { grid-template-columns: 44px 1fr auto; padding: 6px 10px; gap: 2px 10px; }
-      .lvrow .art { width: 44px; height: 44px; }
-      .lvrow h3 { font-size: 15px; }
-      .lvrow .lc { font-size: 12px; }
-      .wblurb { font-size: 14px; margin-bottom: 8px; }
-      .lvrows { gap: 6px; }
-    }
-    @media (max-height: 520px) and (orientation: landscape) and (min-width: 560px) {
-      .lvrows { grid-template-columns: 1fr 1fr; }
-      .wblurb { display: none; }
-    }
     @media (max-width: 640px) {
       .hub .back .lbl, .hub #crowns, .hud-sub { display: none; }
       .hud { flex-wrap: nowrap; gap: 6px; }
       .hud .btn.small { min-height: 38px; padding: 6px 10px; font-size: 14px; flex-shrink: 0; }
       .hud #nextBtn { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 26px; }
-      .hud #gardenBtn .lbl, .lvrow .sig .lbl { display: none; }
-      .lvrow { grid-template-columns: 40px 1fr auto; gap: 0 8px; padding: 6px 8px; }
-      .lvrow .art { width: 40px; height: 40px; }
-      .lvrow h3 { font-size: 14.5px; line-height: 1.2; }
-      .lvrow .lc { font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .lvrow .lc .tag { display: none; }
-      .lvrow .stars { font-size: 12px; letter-spacing: 0; }
-      .lvrow .stages { font-size: 10px; letter-spacing: 0; }
+      .hud #gardenBtn .lbl { display: none; }
       #rankPill { flex-shrink: 0; white-space: nowrap; }
       #rankPill .xpbar { width: 40px; }
       .map { border-radius: 14px; }
@@ -198,33 +189,11 @@
   <script>
     (function () {
       const { h, $, shuffle, sfx } = Kit;
-      const ART1 = { 'valid-palindrome': 'mirror', '3sum': 'balloons', 'container-with-most-water': 'pool', 'trapping-rain-water': 'rain' };
       const STAGE_ICONS = { play: '🕹️', rule: '🃏', robot: '🤖', boss: '👾', code: '⌨️', recap: '🏁' };
       const RANKS = ['🥚 NPC', '🐣 Side quest', '🌱 Grinding', '⚡ Locked in', '💅 Main character', '🐐 GOAT'];
       const W = Worlds.list;
-      let openWorld = null;
 
-      const levelArt = (lv) => (lv.world.slug === 'two-pointers' && ART1[lv.slug] ? Art.level(ART1[lv.slug]) : Art.badge(lv.emo, lv.id));
       const finished = (lv) => !!Kit.store.level(lv.id).done.recap;
-
-      function levelRow(lv) {
-        const L = Kit.store.level(lv.id);
-        const got = Kit.store.stars(lv.id);
-        const crown = Kit.store.crown(lv.id);
-        const D = DATA[lv.lab] || {};
-        const st = Object.entries(STAGE_ICONS).map(([k, ic]) => `<span title="${k}" class="${L.done[k] ? '' : 'off'}">${ic}</span>`).join('');
-        return h('a', { class: 'lvrow', href: lv.href, html:
-          `<span class="art">${levelArt(lv)}</span>` +
-          `<span><h3>${lv.n}. ${lv.name}${lv.sig ? '<span class="sig">🎮<span class="lbl"> game</span></span>' : ''}</h3><span class="lc">${D.title || ''}<span class="tag ${D.difficulty}">${D.difficulty || ''}</span></span></span>` +
-          `<span class="stars" aria-label="${got} of 3 stars">${crown ? '👑' : ''}${[1, 2, 3].map((k) => `<span class="${k <= got ? '' : 'off'}">⭐</span>`).join('')}</span>` +
-          `<span class="stages" aria-label="stages">${st}</span>` });
-      }
-
-      function showWorld(w) {
-        openWorld = w;
-        const box = h('div', null, h('p', { class: 'wblurb', html: w.blurb }), h('div', { class: 'lvrows' }, ...w.levels.map(levelRow)));
-        Kit.sheet(`${w.emo} World ${w.n} · ${w.name}`, box, { onClose: () => { openWorld = null; } });
-      }
 
       /* ---------- the adventure path ---------- */
       const ROW = 176, PAD_TOP = 70, PAD_BOT = 30, COL = 640;
@@ -250,15 +219,73 @@
         ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t), (x) => x.segment) : Array.from(t));
       let lastWidth = 0, firstDraw = true;
 
-      function preview(lv, tag) {
+      /* ---------- tooltip: info on hover / focus, click plays; on touch the first tap shows it ---------- */
+      const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+      let tip = null, tipFor = null;
+      const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const starsHtml = (got) => [1, 2, 3].map((k) => `<span class="${k <= got ? '' : 'off'}">⭐</span>`).join('');
+      const worldNext = (w) => w.levels.find((lv) => !finished(lv)) || w.levels[0];
+
+      function levelTip(lv, j) {
+        const L = Kit.store.level(lv.id);
         const got = Kit.store.stars(lv.id);
-        const play = h('a', { class: 'btn go', href: lv.href }, finished(lv) ? (got < 3 ? '▶ Replay for ⭐⭐⭐' : '▶ Replay') : '▶ Play');
-        const all = h('button', { class: 'btn alt', type: 'button' }, `${lv.world.emo} All World ${lv.world.n} levels`);
-        const box = h('div', null, h('div', { class: 'lvrows pv-row' }, levelRow(lv)), h('div', { class: 'pv-go' }, play, all));
-        const sh = Kit.sheet(`Level ${tag} · ${lv.name}`, box);
-        all.addEventListener('click', () => { sh.close(); showWorld(lv.world); });
-        play.focus();
+        const D = DATA[lv.lab] || {};
+        const st = Object.entries(STAGE_ICONS).map(([k, ic]) => `<span title="${k}" class="${L.done[k] ? '' : 'off'}">${ic}</span>`).join('');
+        const verb = finished(lv) ? (got < 3 ? 'Replay for ⭐⭐⭐' : 'Replay') : 'Play';
+        return `<span class="k">World ${lv.world.n} · Level ${j + 1}${lv.sig ? ' · 🎮 game' : ''}</span>` +
+          `<b class="t">${esc(lv.name)}</b>` +
+          `<span class="lc">${esc(D.title)}${D.difficulty ? `<span class="tag ${D.difficulty}">${D.difficulty}</span>` : ''}</span>` +
+          `<span class="row"><span class="stars">${Kit.store.crown(lv.id) ? '👑' : ''}${starsHtml(got)}</span><span class="stages">${st}</span></span>` +
+          `<div class="hint">Click to ${verb.toLowerCase()} ▶</div><a class="btn go" href="${lv.href}">▶ ${verb}</a>`;
       }
+      function worldTip(o) {
+        const nx = worldNext(o.w);
+        const doneN = o.lvls.filter((l) => l.fin).length;
+        return `<span class="k">World ${o.w.n} · ${esc(o.w.pattern)}</span>` +
+          `<b class="t">${o.w.emo} ${esc(o.w.name)}</b>` +
+          `<span class="blurb">${o.w.blurb}</span>` +
+          `<span class="row"><span class="stars">⭐ ${o.ws}/${o.max}</span><span class="lc">${doneN}/${o.lvls.length} levels done</span></span>` +
+          `<div class="hint">Click to ${doneN ? 'continue' : 'start'}: ${esc(nx.name)} ▶</div><a class="btn go" href="${nx.href}">▶ ${doneN ? 'Continue' : 'Start'}: ${esc(nx.name)}</a>`;
+      }
+
+      function hideTip() {
+        if (!tip) return;
+        tip.classList.remove('on');
+        if (tipFor) tipFor.removeAttribute('aria-describedby');
+        tipFor = null;
+      }
+      function showTip(btn, touch) {
+        if (!tip) return;
+        tip.innerHTML = btn._tip();
+        tip.classList.toggle('touch', !!touch);
+        tipFor = btn;
+        btn.setAttribute('aria-describedby', 'mapTip');
+        const map = $('#map');
+        const x = parseFloat(btn.style.left), y = parseFloat(btn.style.top), r = btn.offsetHeight / 2;
+        const tw = tip.offsetWidth, th = tip.offsetHeight, W2 = map.clientWidth;
+        const left = Math.max(8, Math.min(W2 - tw - 8, x - tw / 2));
+        const above = y - r - 12 - th >= map.scrollTop + 6;
+        tip.style.left = left + 'px';
+        tip.style.top = (above ? y - r - 12 - th : y + r + (btn.classList.contains('node') ? 26 : 16)) + 'px';
+        tip.style.setProperty('--ax', Math.max(14, Math.min(tw - 14, x - left)) + 'px');
+        tip.classList.toggle('above', above);
+        tip.classList.toggle('below', !above);
+        tip.classList.add('on');
+      }
+      function wire(btn, html, href) {
+        btn._tip = html;
+        btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') showTip(btn); });
+        btn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && tipFor === btn) hideTip(); });
+        btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) showTip(btn); });
+        btn.addEventListener('blur', () => { if (tipFor === btn && !tip.classList.contains('touch')) hideTip(); });
+        btn.addEventListener('click', () => {
+          sfx.pop();
+          if (canHover.matches || (tipFor === btn && tip.classList.contains('on'))) { location.href = href(); return; }
+          showTip(btn, true);
+        });
+      }
+      document.addEventListener('pointerdown', (e) => { if (tip && tipFor && !e.target.closest('.node, .wnode, .tip')) hideTip(); });
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
 
       function drawMap() {
         const map = $('#map');
@@ -343,10 +370,10 @@
           const full = o.ws === o.max;
           const wb = h('button', { type: 'button', class: 'wnode' + (o.done ? ' done' : '') + (cur ? ' cur' : '') + (full ? ' full' : ''),
             style: `left:${o.x}px;top:${top(o.y)}px`,
-            'aria-label': `World ${o.w.n}: ${o.w.name}, ${o.w.pattern}, ${o.ws} of ${o.max} stars. Show its levels`,
+            'aria-label': `World ${o.w.n}: ${o.w.name}, ${o.w.pattern}, ${o.ws} of ${o.max} stars. Open its next level`,
             html: `<span class="we" aria-hidden="true">${deco[o.w.slug][0] || o.w.n}</span><span class="wn" aria-hidden="true">${o.w.n}</span>` +
               (full && o.wc === o.w.levels.length ? '<span class="crown" aria-hidden="true">👑</span>' : '') });
-          wb.addEventListener('click', () => { sfx.pop(); showWorld(o.w); });
+          wire(wb, () => worldTip(o), () => worldNext(o.w).href);
           const side = o.dir > 0 ? `left:${Math.max(6, o.x - WR - 8)}px` : `right:${Math.max(6, width - o.x - WR - 8)}px`;
           const lab = h('span', { class: 'wlabel' + (o.dir > 0 ? ' l' : ' r'), style: `${side};top:${top(o.y) + WR + 7}px`, 'aria-hidden': 'true',
             html: `<b>${o.w.name}</b><small>${o.w.pattern} · <i>⭐ ${o.ws}/${o.max}</i></small>` });
@@ -356,11 +383,10 @@
             const crown = Kit.store.crown(l.lv.id);
             const isNext = next && l.lv.id === next.id;
             const b = h('button', { type: 'button', class: 'node' + (l.fin ? ' done' : '') + (isNext ? ' next' : ''), style: `left:${l.x}px;top:${top(l.y)}px`,
-              title: `${l.lv.name} · World ${o.w.n}`,
               'aria-label': `World ${o.w.n} level ${l.j + 1}: ${l.lv.name}, ${got} of 3 stars${crown ? ', crowned' : ''}${isNext ? ', up next' : ''}`,
               html: `${l.j + 1}${l.lv.sig ? '<span class="sig" aria-hidden="true">🎮</span>' : ''}${crown ? '<span class="crown" aria-hidden="true">👑</span>' : ''}` +
                 `<span class="st" aria-hidden="true">${starRow(got)}</span>` });
-            b.addEventListener('click', () => { sfx.pop(); preview(l.lv, `${o.w.n}.${l.j + 1}`); });
+            wire(b, () => levelTip(l.lv, l.j), () => l.lv.href);
             track.append(b);
           });
         });
@@ -371,6 +397,9 @@
         if (nextPt) track.append(h('span', { class: 'me', title: 'You are here', style: `left:${nextPt.x}px;top:${top(nextPt.y) - 26}px` }, graphemes(RANKS[r])[0]));
         track.append(h('span', { class: 'map-top', style: `top:${PAD_TOP / 2 - 8}px`, 'aria-hidden': 'true' }, next ? '🏁 summit: all 25 patterns' : '🏆 summit reached'));
 
+        tip = h('div', { class: 'tip', id: 'mapTip', role: 'tooltip' });
+        tipFor = null;
+        track.append(tip);
         map.replaceChildren(track);
         if (firstDraw) {
           map.scrollTop = nextPt ? top(nextPt.y) - map.clientHeight * 0.55 : 0;
