@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DSA Adventure · Learn the 25 patterns by playing</title>
+  <meta name="description" content="Hands-on games that teach the 25 DSA patterns: play, earn rule cards, teach a robot to code, beat the boss, and remember it for life.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#061316">
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="css/games.css">
+  <style>
+    .hub .topbar h1 { flex: 1; font-size: clamp(17px, 3vw, 22px); font-weight: 800; letter-spacing: -.02em; color: #fff; }
+    .hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; }
+    .hud .grow { flex: 1; }
+    .hud-sub { color: var(--ink-soft); font-size: 13.5px; }
+    .xpbar { width: 90px; height: 6px; background: rgba(83, 142, 151, .2); border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+    .xpbar i { display: block; height: 100%; background: var(--holo); }
+    .badge-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 99px; background: var(--bad); color: #fff; font-size: 11.5px; padding: 0 5px; }
+    .badge-n:empty { display: none; }
+    /* the island map: 25 tiles that always fit the screen */
+    .map { flex: 1 1 auto; min-height: 0; display: grid; gap: 8px; }
+    .isle {
+      position: relative; min-width: 0; min-height: 0; overflow: hidden; cursor: pointer; font: inherit; color: var(--ink); padding: 0;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; text-align: center;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+    .isle > .in { container-type: size; position: absolute; inset: 0; }
+    .isle .box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqmin; padding: 4cqmin; }
+    .isle::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--holo); opacity: 0; transition: opacity .2s; }
+    .isle:hover, .isle:focus-visible { transform: translateY(-3px) rotate(-.8deg); border-color: var(--card-hover-border); box-shadow: var(--card-elevated-shadow); outline: none; }
+    .isle:hover::after, .isle:focus-visible::after { opacity: 1; }
+    .isle .n { position: absolute; top: 4cqmin; left: 5cqmin; font: 600 max(10px, 9cqmin) 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-300); }
+    .isle .done-mark { position: absolute; top: 3cqmin; right: 4cqmin; font-size: max(11px, 11cqmin); }
+    .isle .emo { font-size: clamp(16px, 22cqmin, 46px); line-height: 1.1; filter: var(--sticker-sm); white-space: nowrap; }
+    .isle .nm { font-weight: 800; font-size: clamp(10px, 11cqmin, 18px); line-height: 1.15; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .isle .pat { font: 500 clamp(9px, 7.5cqmin, 12px) 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-300); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .isle .bar { width: 70%; height: max(4px, 3cqmin); border-radius: 99px; background: rgba(83, 142, 151, .22); overflow: hidden; }
+    .isle .bar i { display: block; height: 100%; background: var(--gold); }
+    .isle.full { border-color: rgba(251, 191, 36, .55); background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, linear-gradient(135deg, rgba(251, 191, 36, .6), rgba(185, 166, 255, .4)) border-box; }
+    .isle.next { border-color: var(--lilac); box-shadow: 0 0 22px rgba(185, 166, 255, .35); animation: glowPulse 1.6s ease-in-out infinite; }
+    @container (max-height: 84px) { .isle .pat { display: none; } }
+    @container (max-height: 54px) { .isle .nm { display: none; } }
+    /* world sheet */
+    .wblurb { color: var(--ink-soft); margin-bottom: 10px; }
+    .lvrows { display: grid; gap: 8px; }
+    .lvrow { display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: center; text-decoration: none; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; transition: border-color .2s, transform .2s; }
+    .lvrow:hover, .lvrow:focus-visible { border-color: var(--card-hover-border); transform: translateX(3px); outline: none; }
+    .lvrow .art { width: 56px; height: 56px; grid-row: 1 / 3; }
+    .lvrow h3 { font-size: 16.5px; font-weight: 800; color: #fff; }
+    .lvrow .lc { font-size: 13px; color: var(--ink-soft); }
+    .lvrow .stars { grid-row: 1; grid-column: 3; font-size: 15px; letter-spacing: 1px; text-align: right; white-space: nowrap; }
+    .lvrow .stages { grid-row: 2; grid-column: 3; font-size: 12px; letter-spacing: 1px; text-align: right; white-space: nowrap; }
+    .lvrow .sig { color: var(--lilac); font-size: 11px; font-family: 'JetBrains Mono', ui-monospace, monospace; margin-left: 6px; }
+    .tag { display: inline-block; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; border: 1px solid; }
+    /* garden sheet */
+    .garden-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .garden { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; min-height: 48px; align-items: flex-end; padding: 10px 14px; border-radius: 14px;
+      background: linear-gradient(180deg, transparent 60%, rgba(52, 211, 153, .08)); border-bottom: 2px solid rgba(52, 211, 153, .35); }
+    .plant { font-size: 30px; line-height: 1; position: relative; cursor: default; filter: var(--sticker-sm); }
+    .plant.thirsty::after { content: '💧'; position: absolute; top: -12px; right: -8px; font-size: 15px; animation: hop 1.2s infinite; }
+    .garden-empty, .garden-note { color: var(--ink-soft); font-size: 15px; }
+    details summary { cursor: pointer; font-weight: 700; color: var(--accent-300); }
+    .deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
+    .deck .rule-card { max-width: none; }
+    .deck .rule-card p { font-size: 14.5px; }
+    .loop { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .loop span { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; color: var(--accent-300); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+    .review-card { max-width: 560px; width: 100%; }
+    .review-card .stage-title { margin-bottom: 8px; }
+    .review-card .choices { margin-top: 16px; }
+    @media (max-height: 720px) {
+      .lvrow { grid-template-columns: 44px 1fr auto; padding: 6px 10px; gap: 2px 10px; }
+      .lvrow .art { width: 44px; height: 44px; }
+      .lvrow h3 { font-size: 15px; }
+      .lvrow .lc { font-size: 12px; }
+      .wblurb { font-size: 14px; margin-bottom: 8px; }
+      .lvrows { gap: 6px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) and (min-width: 560px) {
+      .lvrows { grid-template-columns: 1fr 1fr; }
+      .wblurb { display: none; }
+    }
+    @media (max-width: 640px) {
+      .hub .back .lbl, .hub #crowns, .hud-sub { display: none; }
+      .hud { flex-wrap: nowrap; gap: 6px; }
+      .hud .btn.small { min-height: 38px; padding: 6px 10px; font-size: 14px; flex-shrink: 0; }
+      .hud #nextBtn { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 26px; }
+      .hud #gardenBtn .lbl, .lvrow .sig .lbl { display: none; }
+      .lvrow { grid-template-columns: 40px 1fr auto; gap: 0 8px; padding: 6px 8px; }
+      .lvrow .art { width: 40px; height: 40px; }
+      .lvrow h3 { font-size: 14.5px; line-height: 1.2; }
+      .lvrow .lc { font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .lvrow .lc .tag { display: none; }
+      .lvrow .stars { font-size: 12px; letter-spacing: 0; }
+      .lvrow .stages { font-size: 10px; letter-spacing: 0; }
+      #rankPill { flex-shrink: 0; white-space: nowrap; }
+      #rankPill .xpbar { width: 40px; }
+      .map { gap: 6px; }
+      .isle { border-radius: 12px; }
+    }
+  </style>
+</head>
+
+<body class="app hub">
+  <header class="topbar">
+    <a class="back" href="../index.html" aria-label="Back to the playground">←<span class="lbl"> Playground</span></a>
+    <h1>DSA <span class="holo-text">Adventure</span></h1>
+    <span class="pill gold" id="totalStars">⭐ 0</span>
+    <span class="pill" id="crowns">👑 0</span>
+    <span class="pill gold" id="xpPill"></span>
+  </header>
+
+  <main class="wrap">
+    <div class="hud">
+      <span class="pill" id="rankPill"></span>
+      <span class="hud-sub">25 islands · <span id="lvCount">99</span> levels · tap an island</span>
+      <span class="grow"></span>
+      <a class="btn small go" id="nextBtn" href="#">▶ Continue</a>
+      <button class="btn small alt" id="gardenBtn" type="button" aria-label="Memory garden">🌱<span class="lbl"> Garden</span> <span class="badge-n" id="dueBadge"></span></button>
+      <button class="btn small alt" id="moreBtn" type="button" aria-label="How it works">❔</button>
+    </div>
+    <nav class="map" id="map" aria-label="Islands"></nav>
+  </main>
+
+  <div class="bg-glow-tl" aria-hidden="true"></div>
+  <div class="bg-glow-br" aria-hidden="true"></div>
+  <div class="bg-grid-faint" aria-hidden="true"></div>
+  <script src="../js/dsa-data.js"></script>
+  <script src="js/kit.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/memory.js"></script>
+  <script src="js/worlds.js"></script>
+  <script>
+    (function () {
+      const { h, $, shuffle, sfx } = Kit;
+      const ART1 = { 'valid-palindrome': 'mirror', '3sum': 'balloons', 'container-with-most-water': 'pool', 'trapping-rain-water': 'rain' };
+      const STAGE_ICONS = { play: '🕹️', rule: '🃏', robot: '🤖', boss: '👾', code: '⌨️', recap: '🏁' };
+      const RANKS = ['🥚 NPC', '🐣 Side quest', '🌱 Grinding', '⚡ Locked in', '💅 Main character', '🐐 GOAT'];
+      const W = Worlds.list;
+      let openWorld = null;
+
+      const levelArt = (lv) => (lv.world.slug === 'two-pointers' && ART1[lv.slug] ? Art.level(ART1[lv.slug]) : Art.badge(lv.emo, lv.id));
+      const finished = (lv) => !!Kit.store.level(lv.id).done.recap;
+
+      function levelRow(lv) {
+        const L = Kit.store.level(lv.id);
+        const got = Kit.store.stars(lv.id);
+        const crown = Kit.store.crown(lv.id);
+        const D = DATA[lv.lab] || {};
+        const st = Object.entries(STAGE_ICONS).map(([k, ic]) => `<span title="${k}" class="${L.done[k] ? '' : 'off'}">${ic}</span>`).join('');
+        return h('a', { class: 'lvrow', href: lv.href, html:
+          `<span class="art">${levelArt(lv)}</span>` +
+          `<span><h3>${lv.n}. ${lv.name}${lv.sig ? '<span class="sig">🎮<span class="lbl"> game</span></span>' : ''}</h3><span class="lc">${D.title || ''}<span class="tag ${D.difficulty}">${D.difficulty || ''}</span></span></span>` +
+          `<span class="stars" aria-label="${got} of 3 stars">${crown ? '👑' : ''}${[1, 2, 3].map((k) => `<span class="${k <= got ? '' : 'off'}">⭐</span>`).join('')}</span>` +
+          `<span class="stages" aria-label="stages">${st}</span>` });
+      }
+
+      function showWorld(w) {
+        openWorld = w;
+        const box = h('div', null, h('p', { class: 'wblurb', html: w.blurb }), h('div', { class: 'lvrows' }, ...w.levels.map(levelRow)));
+        Kit.sheet(`${w.emo} World ${w.n} · ${w.name}`, box, { onClose: () => { openWorld = null; } });
+      }
+
+      function drawMap() {
+        const map = $('#map');
+        map.innerHTML = '';
+        let stars = 0, crowns = 0, total = 0, next = null;
+        W.forEach((w) => {
+          const ws = w.levels.reduce((a, lv) => a + Kit.store.stars(lv.id), 0);
+          const wc = w.levels.filter((lv) => Kit.store.crown(lv.id)).length;
+          stars += ws; crowns += wc; total += w.levels.length;
+          const max = w.levels.length * 3;
+          const nextLv = w.levels.find((lv) => !finished(lv));
+          if (!next && nextLv) next = nextLv;
+          const b = h('button', { type: 'button', class: 'isle' + (ws === max ? ' full' : ''), 'aria-label': `World ${w.n}: ${w.name}, ${ws} of ${max} stars`, html: '<span class="in"><span class="box">' +
+            `<span class="n">${w.n}</span>${ws === max ? `<span class="done-mark">${wc === w.levels.length ? '👑' : '✅'}</span>` : ''}` +
+            `<span class="emo">${w.emo}</span><span class="nm">${w.name}</span><span class="pat">${w.pattern}</span>` +
+            `<span class="bar"><i style="width:${(ws / max) * 100}%"></i></span></span></span>` });
+          b.dataset.world = w.slug;
+          b.addEventListener('click', () => { sfx.pop(); showWorld(w); });
+          map.append(b);
+        });
+        if (next) {
+          const nb = map.querySelector(`[data-world="${next.world.slug}"]`);
+          if (nb) nb.classList.add('next');
+          $('#nextBtn').href = next.href;
+          $('#nextBtn').textContent = Kit.store.totalXp() ? `▶ ${next.name}` : '▶ Start';
+          $('#nextBtn').title = `World ${next.world.n} · ${next.name}`;
+        } else { $('#nextBtn').hidden = true; }
+        $('#totalStars').textContent = `⭐ ${stars}/${total * 3}`;
+        $('#crowns').textContent = `👑 ${crowns}/${total}`;
+        $('#lvCount').textContent = total;
+        const xp = Kit.store.totalXp();
+        const r = Math.min(Math.floor(xp / 250), RANKS.length - 1);
+        const pct = r === RANKS.length - 1 ? 100 : ((xp % 250) / 250) * 100;
+        $('#rankPill').innerHTML = `${RANKS[r]}<span class="xpbar"><i style="width:${pct}%"></i></span>`;
+        $('#xpPill').innerHTML = `✨ <b>${xp}</b> XP`;
+        const due = Memory.due().length;
+        $('#dueBadge').textContent = due ? String(due) : '';
+        layoutMap();
+      }
+
+      /* pick the column count that makes the biggest tiles while all 25 fit */
+      function layoutMap() {
+        const map = $('#map');
+        const n = map.children.length;
+        if (!n) return;
+        const gap = parseFloat(getComputedStyle(map).rowGap) || 8;
+        const Wd = map.clientWidth;
+        const Ht = map.clientHeight;
+        let best = { s: 0, c: 5, r: 5 };
+        for (let c = 1; c <= n; c++) {
+          const r = Math.ceil(n / c);
+          const w = (Wd - gap * (c - 1)) / c;
+          const hh = (Ht - gap * (r - 1)) / r;
+          const s = Math.min(w, hh * 1.2);
+          if (s > best.s) best = { s, c, r };
+        }
+        map.style.gridTemplateColumns = `repeat(${best.c}, minmax(0, 1fr))`;
+        map.style.gridTemplateRows = `repeat(${best.r}, minmax(0, 1fr))`;
+      }
+      new ResizeObserver(layoutMap).observe($('#map'));
+
+      function gardenSheet() {
+        const all = Memory.all();
+        const due = Memory.due();
+        const box = h('div');
+        const water = h('button', { class: 'btn go small', type: 'button', disabled: !due.length }, due.length ? `💧 Water ${due.length} plant${due.length > 1 ? 's' : ''}` : '💧 Nothing to water');
+        const practice = h('button', { class: 'btn alt small', type: 'button', hidden: !all.length }, '🔁 Practice all');
+        const garden = h('div', { class: 'garden' });
+        if (!all.length) garden.append(h('span', { class: 'garden-empty' }, 'Finish a level to plant your first seeds. 🌰 (touch grass, but make it DSA)'));
+        all.forEach((e) => {
+          const thirsty = e.due <= Date.now();
+          garden.append(h('span', { class: 'plant' + (thirsty ? ' thirsty' : ''), title: Kit.plain(e.card.q) + (thirsty ? ' (thirsty!)' : ` (next: ${new Date(e.due).toLocaleDateString()})`) }, Memory.plantEmoji(e.box)));
+        });
+        const soonest = all.filter((e) => e.due > Date.now()).sort((a, b) => a.due - b.due)[0];
+        const note = !all.length ? 'Questions from each level are planted here and come back on a schedule: tomorrow, 3 days, 1 week, 2 weeks, 5 weeks… Remembering just before you forget is what makes it last.'
+          : due.length ? `<b>${due.length}</b> plant${due.length > 1 ? 's are' : ' is'} thirsty! Water them by answering their questions.`
+          : `All plants are thriving. 🌞 Next watering: <b>${new Date(soonest.due).toLocaleDateString()}</b>.`;
+        const deck = h('div', { class: 'deck' });
+        const rules = Memory.rules();
+        if (!Object.keys(rules).length) deck.append(h('p', { class: 'garden-empty' }, 'No cards yet. Earn them in the 🃏 stage.'));
+        Object.values(rules).forEach((r) => deck.append(h('div', { html: `<div class="rule-card"><div class="rc-top"><span>${r.emoji}</span><b>${r.title}</b></div><p>${r.text}</p></div>` })));
+        box.append(h('p', { class: 'garden-note', html: note }), h('div', { class: 'garden-head' }, water, practice), garden,
+          h('details', null, h('summary', null, `🃏 My rule cards (${Object.keys(rules).length})`), deck));
+        const sh = Kit.sheet('🌱 Memory Garden', box, { cls: 'wide' });
+        water.addEventListener('click', () => { sh.close(); review(Memory.due(), true); });
+        practice.addEventListener('click', () => { sh.close(); review(Memory.all(), false); });
+      }
+
+      function moreSheet() {
+        const reset = h('button', { class: 'btn small alt', type: 'button' }, '🧹 Reset all progress');
+        const box = h('div', null,
+          h('p', { html: 'Play it, earn the rule, teach a robot, beat the boss, write the code. Every level follows the same loop, so the pattern goes from <b>"I played it"</b> to <b>"I can code it"</b> to <b>"I\'ll never forget it"</b>. No cap.' }),
+          h('div', { class: 'loop', html: '<span>📖 story</span><span>🕹️ play</span><span>🃏 rule card</span><span>🤖 teach the robot</span><span>👾 boss</span><span>⌨️ code lab</span><span>🏁 remember</span>' }),
+          h('p', { class: 'garden-note', html: 'Every level has a 👩‍🏫 button that maps the story to the real code, for grown-ups.' }),
+          h('p', { style: 'margin-top:14px' }, reset));
+        const sh = Kit.sheet('❔ How DSA Adventure works', box);
+        reset.addEventListener('click', () => {
+          if (confirm('Clear all stars, XP and your Memory Garden?')) { Kit.store.reset(); Memory.reset(); sh.close(); drawMap(); }
+        });
+      }
+      const drawGarden = drawMap;
+
+      async function review(entries, graded) {
+        if (!entries.length) return;
+        const list = shuffle(entries).slice(0, 10);
+        const modal = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Memory review' });
+        const card = h('div', { class: 'card review-card' });
+        modal.append(card);
+        document.body.append(modal);
+        let right = 0;
+        for (let i = 0; i < list.length; i++) {
+          const e = list[i];
+          const c = e.card;
+          card.innerHTML = '';
+          const opts = shuffle(c.options.map((o, k) => ({ o, ok: k === c.answer })));
+          const box = h('div', { class: 'choices' });
+          const fb = h('div', { class: 'bubble' });
+          fb.hidden = true;
+          card.append(
+            h('div', { class: 'stage-title' }, `${Memory.plantEmoji(e.box)} Plant ${i + 1} of ${list.length}`),
+            h('div', { class: 'recap-q', html: c.q }), box, fb);
+          const ok = await new Promise((resolve) => {
+            opts.forEach((op) => {
+              const b = h('button', { class: 'btn', type: 'button', html: op.o });
+              b.addEventListener('click', () => {
+                box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+                b.classList.add(op.ok ? 'right' : 'wrong');
+                if (!op.ok) box.querySelectorAll('button').forEach((x, k) => { if (opts[k].ok) x.classList.add('glow'); });
+                resolve(op.ok);
+              });
+              box.append(b);
+            });
+          });
+          if (ok) { right++; sfx.good(); Kit.burstAt(card, 16); } else sfx.bad();
+          if (graded) Memory.grade(e.id, ok);
+          const after = graded ? Memory.all().find((x) => x.id === e.id) : null;
+          fb.hidden = false;
+          fb.innerHTML = (ok ? '✅ ' : '💡 ') + c.why +
+            (after ? `<br><small>${ok ? `Your plant grew to ${Memory.plantEmoji(after.box)}!` : 'This plant will come back tomorrow.'} Next visit in ${Memory.INTERVALS[after.box]} day${Memory.INTERVALS[after.box] > 1 ? 's' : ''}.</small>` : '');
+          const nb = h('button', { class: 'btn go', type: 'button' }, i < list.length - 1 ? 'Next ➡️' : 'Done 🌞');
+          card.append(h('div', { class: 'choices' }, nb));
+          nb.focus();
+          await new Promise((r) => nb.addEventListener('click', r, { once: true }));
+        }
+        modal.remove();
+        if (right === list.length) { sfx.win(); Kit.confetti(); }
+        drawGarden();
+      }
+
+
+      $('#gardenBtn').addEventListener('click', gardenSheet);
+      $('#moreBtn').addEventListener('click', moreSheet);
+      drawMap();
+    })();
+  </script>
+</body>
+
+</html>
