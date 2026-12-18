@@ -469,18 +469,81 @@
     },
   };
 
-  function editor(initial) {
+  /* opts: { lang(): 'py'|'js', assist(): bool (lint marks + autocomplete on), onEdit() } */
+  function editor(initial, opts = {}) {
     const gutter = h('div', { class: 'gutter', 'aria-hidden': 'true' });
-    const ta = h('textarea', { class: 'code-input', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': 'Code editor' });
+    const ta = h('textarea', { class: 'code-input', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': 'Code editor',
+      'aria-autocomplete': 'list', 'aria-controls': 'acPop' });
+    const pop = h('ul', { class: 'ac-pop', id: 'acPop', role: 'listbox', 'aria-label': 'Suggestions', hidden: true });
     ta.value = initial;
+    let marks = {};
+    let ac = null;
     const sync = () => {
       const n = ta.value.split('\n').length;
-      gutter.innerHTML = Array.from({ length: n }, (_, i) => i + 1).join('<br>');
+      gutter.innerHTML = Array.from({ length: n }, (_, i) => {
+        const m = marks[i + 1];
+        return m ? `<span class="ln ${m.sev}" title="${esc(m.msg)}">${i + 1}</span>` : String(i + 1);
+      }).join('<br>');
       gutter.scrollTop = ta.scrollTop;
     };
-    ta.addEventListener('input', sync);
-    ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; });
+    const edited = () => { if (opts.onEdit) opts.onEdit(); };
+
+    /* ---- autocomplete popup (words from the code + language keywords) ---- */
+    const closeAc = () => { ac = null; pop.hidden = true; ta.removeAttribute('aria-activedescendant'); };
+    const drawAc = () => {
+      pop.innerHTML = '';
+      ac.words.forEach((w, i) => {
+        const li = h('li', { id: 'ac' + i, role: 'option', class: i === ac.i ? 'on' : '', 'aria-selected': String(i === ac.i) }, w);
+        li.addEventListener('mousedown', (e) => { e.preventDefault(); ac.i = i; accept(); });
+        pop.append(li);
+      });
+      ta.setAttribute('aria-activedescendant', 'ac' + ac.i);
+      const cs = getComputedStyle(ta);
+      const ctx = (drawAc.c = drawAc.c || document.createElement('canvas').getContext('2d'));
+      ctx.font = `${cs.fontSize} ${cs.fontFamily}`;
+      const cw = ctx.measureText('M').width;
+      const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.6;
+      const before = ta.value.slice(0, ta.selectionStart);
+      const row = before.split('\n').length;
+      const col = before.length - before.lastIndexOf('\n') - 1;
+      const left = ta.offsetLeft + parseFloat(cs.paddingLeft) + col * cw - ta.scrollLeft;
+      const top = ta.offsetTop + parseFloat(cs.paddingTop) + row * lh - ta.scrollTop;
+      pop.style.left = Math.max(4, Math.min(left, ta.offsetLeft + ta.clientWidth - 180)) + 'px';
+      pop.style.top = top + 'px';
+      pop.hidden = false;
+    };
+    const suggest = () => {
+      if (!global.Lint || !opts.assist || !opts.assist() || ta.selectionStart !== ta.selectionEnd) return closeAc();
+      const r = Lint.complete(opts.lang ? opts.lang() : 'py', ta.value, ta.selectionStart);
+      if (!r.words.length) return closeAc();
+      ac = { from: r.from, words: r.words, i: 0 };
+      drawAc();
+    };
+    function accept() {
+      const w = ac.words[ac.i];
+      ta.setRangeText(w, ac.from, ta.selectionStart, 'end');
+      closeAc();
+      sync();
+      edited();
+      ta.focus();
+    }
+
+    ta.addEventListener('input', () => { sync(); edited(); suggest(); });
+    ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; closeAc(); });
+    ta.addEventListener('blur', closeAc);
+    ta.addEventListener('click', closeAc);
     ta.addEventListener('keydown', (e) => {
+      if (ac) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          ac.i = (ac.i + (e.key === 'ArrowDown' ? 1 : ac.words.length - 1)) % ac.words.length;
+          drawAc();
+          return;
+        }
+        if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); accept(); return; }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAc(); return; }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') closeAc();
+      }
       const { selectionStart: s, selectionEnd: en, value: v } = ta;
       if (e.key === 'Tab') {
         e.preventDefault();
@@ -501,7 +564,18 @@
       }
     });
     sync();
-    return { el: h('div', { class: 'editor' }, gutter, ta), ta, set(v) { ta.value = v; sync(); } };
+    return {
+      el: h('div', { class: 'editor' }, gutter, ta, pop), ta,
+      set(v) { ta.value = v; closeAc(); sync(); edited(); },
+      mark(list) { marks = {}; (list || []).forEach((p) => { if (!marks[p.line] || p.sev === 'error') marks[p.line] = p; }); sync(); },
+      goTo(line) {
+        const at = ta.value.split('\n').slice(0, line - 1).join('\n').length + (line > 1 ? 1 : 0);
+        ta.focus();
+        ta.setSelectionRange(at, at);
+        const lh = parseFloat(getComputedStyle(ta).lineHeight) || 22;
+        ta.scrollTop = Math.max(0, (line - 3) * lh);
+      },
+    };
   }
 
   async function runCode() {
@@ -511,7 +585,44 @@
     const langs = C.langs || ['py', 'js'];
     let lang = langs.includes(Kit.prefs.lang) ? Kit.prefs.lang : langs[0];
     const drafts = { py: C.starter.py, js: C.starter.js };
-    const ed = editor(drafts[lang]);
+    let lintOn = Kit.prefs.lint !== false;
+    let lintTimer = 0, lintSeq = 0, problems = [], lastRes = null, lastErr = '';
+    const lintBar = h('button', { type: 'button', class: 'lint-bar', hidden: true });
+    const ed = editor(drafts[lang], { lang: () => lang, assist: () => lintOn, onEdit: () => lint() });
+    function drawLintBar() {
+      lintBar.hidden = !lintOn;
+      if (!lintOn) return;
+      const errs = problems.filter((p) => p.sev === 'error').length;
+      lintBar.className = 'lint-bar ' + (errs ? 'error' : problems.length ? 'warn' : 'ok');
+      if (!problems.length) { lintBar.innerHTML = '✅ No problems found'; lintBar.title = ''; return; }
+      const p = problems[0];
+      lintBar.innerHTML = `${p.sev === 'error' ? '⛔' : '⚠️'} <b>Line ${p.line}</b> ${esc(p.msg)}${problems.length > 1 ? ` <small>+${problems.length - 1} more</small>` : ''}`;
+      lintBar.title = problems.map((q) => `Line ${q.line}: ${q.msg}`).join('\n');
+    }
+    function lint() {
+      clearTimeout(lintTimer);
+      const seq = ++lintSeq;
+      if (!lintOn || !global.Lint) { problems = []; ed.mark([]); drawLintBar(); return; }
+      lintTimer = setTimeout(async () => {
+        const list = await Lint.check(lang, ed.ta.value);
+        if (seq !== lintSeq) return;
+        problems = list;
+        ed.mark(list);
+        drawLintBar();
+      }, 300);
+    }
+    lintBar.addEventListener('click', () => { if (problems[0]) ed.goTo(problems[0].line); });
+    const lintBtn = h('button', { type: 'button', class: 'tab lint-chip', 'aria-pressed': String(lintOn), title: 'Lint and autocomplete as you type (no AI)' },
+      '🔍', h('span', { class: 'long' }, ' Lint'));
+    lintBtn.addEventListener('click', () => {
+      lintOn = !lintOn;
+      Kit.prefs.lint = lintOn;
+      Kit.savePrefs();
+      lintBtn.setAttribute('aria-pressed', String(lintOn));
+      lint();
+    });
+    const aiBtn = h('button', { type: 'button', class: 'tab ai-chip', title: 'Ask a free AI for a hint (beta)' },
+      '✨', h('span', { class: 'long' }, ' AI hint'), h('span', { class: 'beta' }, 'beta'));
     const results = h('ol', { class: 'robot-tests code-tests' });
     const status = h('div', { class: 'code-status' });
     const tabs = h('div', { class: 'lang-tabs', role: 'tablist' });
@@ -540,6 +651,7 @@
           Kit.savePrefs();
           ed.set(drafts[lang]);
           drawTabs();
+          lint();
         });
         tabs.append(b);
       });
@@ -562,8 +674,42 @@
     stage.append(
       h('div', { class: 'stage-title' }, '⌨️ Code lab: write it yourself'),
       h('p', { class: 'stage-sub', html: C.task }),
-      h('div', { class: 'code-toolbar' }, tabs, h('span', { class: 'grow' }), testsBtn, peekBtn),
-      h('div', { class: 'code-main' }, ed.el, testPanel), status);
+      h('div', { class: 'code-toolbar' }, tabs, h('span', { class: 'grow' }), lintBtn, aiBtn, testsBtn, peekBtn),
+      h('div', { class: 'code-main' }, ed.el, testPanel), lintBar, status);
+    lint();
+    aiBtn.addEventListener('click', () => aiHint());
+    async function aiHint() {
+      if (!global.PlaygroundAI) { Kit.oops('AI hints could not load. Try a hard refresh.'); return; }
+      const AI = global.PlaygroundAI;
+      aiBtn.disabled = true;
+      status.textContent = '✨ Asking AI…';
+      const name = lang === 'py' ? 'Python' : 'JavaScript';
+      const tests = C.tests.map((t, i) => {
+        const r = lastRes && lastRes[i];
+        return `${C.call(t.args)} → expect ${C.show(t.expect)}` + (r ? (r.error ? `  ✗ error: ${r.error}` : r.pass ? '  ✓ passes' : `  ✗ got ${C.show(r.value)}`) : '');
+      }).join('\n');
+      const numbered = ed.ta.value.split('\n').map((l, i) => `${String(i + 1).padStart(2)}| ${l}`).join('\n');
+      const prompt = `Task: ${C.task.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ')}\n\nLanguage: ${name}\n\nMy code (line numbers added):\n${numbered}\n\n`
+        + `Tests${lastRes ? ' (from my last run)' : ' (not run yet)'}:\n${tests}\n`
+        + (lastErr ? `\nLast run error: ${lastErr}\n` : '')
+        + (problems.length ? `\nLinter notes:\n${problems.slice(0, 5).map((p) => `line ${p.line}: ${p.msg}`).join('\n')}\n` : '')
+        + '\nGive me one hint for my next step.';
+      const system = `You are a patient coding coach inside a DSA learning game (topic: ${cfg.title}). The learner is writing ${name}. `
+        + 'Give ONE short hint (under 90 words) that moves them one step forward. Never write the full solution or a complete function; '
+        + 'quote at most one short line of code. If there is a bug, name the line number and what is wrong. Use plain words and markdown `code` for identifiers.';
+      try {
+        const r = await AI.ask({ system, prompt, maxTokens: 600, onTry: (who) => { status.textContent = `✨ Asking ${who}…`; } });
+        Kit.sheet('✨ AI hint <span class="beta">beta</span>', h('div', { class: 'ai-answer' },
+          h('div', { class: 'ai-body', html: AI.render(r.text) }),
+          h('p', { class: 'ai-meta', html: `Answered by <b>${AI.esc(r.provider)}</b> · ${AI.esc(r.model)} · ${(r.ms / 1000).toFixed(1)}s · AI can be wrong. <a href="${AI.HEALTH_URL}" target="_blank" rel="noopener">API health ↗</a>` })));
+      } catch (err) {
+        const rows = (err.tried || []).map((t) => `<li><b>${AI.esc(t.provider)}</b> ${AI.esc(t.skipped ? (t.skipped === 'limit' ? 'at its request limit' : 'cooling down after a failure') : 'failed')}${t.why ? `: <small>${AI.esc(t.why)}</small>` : ''}</li>`).join('');
+        Kit.sheet('✨ AI hint <span class="beta">beta</span>', h('div', { class: 'ai-answer', html: `<p>No free AI API could answer right now. Try again in a few minutes, or use the 👀 Peek button.</p>${rows ? `<ul class="ai-ul">${rows}</ul>` : ''}<p class="ai-meta"><a href="${AI.HEALTH_URL}" target="_blank" rel="noopener">See API health ↗</a></p>` }));
+      } finally {
+        aiBtn.disabled = false;
+        status.textContent = '';
+      }
+    }
     say('Big-kid challenge! Type the whole solution yourself. Use your <b>Rule Card</b> as a guide. You can skip this and come back later.');
 
     const passed = await new Promise((resolve) => {
@@ -580,10 +726,13 @@
         const out = C.run ? await C.run(lang, ed.ta.value, onStatus) : await runner.run(lang, ed.ta.value, C.fn[lang], C.tests.map((t) => ({ args: t.args })), onStatus);
         btns[0].disabled = false;
         status.textContent = '';
+        lastRes = null;
+        lastErr = out.type === 'timeout' ? 'The code ran too long (maybe an endless loop).' : out.type === 'error' ? out.error : '';
         if (out.type === 'timeout') { drawResults(); showTests(false); Kit.oops(C.loopHint || '⏱️ Your code ran for too long. Maybe a loop never ends? Make sure <code>l</code> and <code>r</code> always get closer.'); return; }
         if (out.type === 'error') { drawResults(); Kit.oops(`<span class="err-block">${esc(out.error)}</span>`); return; }
         const res = out.results.map((r, i) => (r.error ? r : Object.assign(r, { pass: same(r.value, C.tests[i].expect, C.normalize) })));
         drawResults(res);
+        lastRes = res;
         const fails = res.filter((r) => !r.pass).length;
         if (fails) showTests(true);
         if (!fails) {
