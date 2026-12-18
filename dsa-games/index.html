@@ -178,6 +178,7 @@
       <span class="grow"></span>
       <a class="btn small go" id="nextBtn" href="#">▶ Continue</a>
       <button class="btn small alt" id="gardenBtn" type="button" aria-label="Memory garden">🌱<span class="lbl"> Garden</span> <span class="badge-n" id="dueBadge"></span></button>
+      <button class="btn small alt" type="button" data-progress title="Export or import your progress" aria-label="Back up or restore progress">💾</button>
       <button class="btn small alt" id="moreBtn" type="button" aria-label="How it works">❔</button>
     </div>
     <nav class="map" id="map" aria-label="Adventure path"><span class="sk sk-node" aria-hidden="true"></span><span class="sk sk-node" aria-hidden="true"></span><span class="sk sk-node" aria-hidden="true"></span><span class="sk sk-node" aria-hidden="true"></span><span class="sk sk-node" aria-hidden="true"></span></nav>
@@ -473,11 +474,12 @@
 
       function moreSheet() {
         const reset = h('button', { class: 'btn small alt', type: 'button' }, '🧹 Reset all progress');
+        const backup = h('button', { class: 'btn small alt', type: 'button', 'data-progress': true }, '💾 Export / import progress');
         const box = h('div', null,
           h('p', { html: 'Play it, earn the rule, teach a robot, beat the boss, write the code. Every level follows the same loop, so the pattern goes from <b>"I played it"</b> to <b>"I can code it"</b> to <b>"I\'ll never forget it"</b>. No cap.' }),
           h('div', { class: 'loop', html: '<span>📖 story</span><span>🕹️ play</span><span>🃏 rule card</span><span>🤖 teach the robot</span><span>👾 boss</span><span>⌨️ code lab</span><span>🏁 remember</span>' }),
           h('p', { class: 'garden-note', html: 'Every level has a 👩‍🏫 button that maps the story to the real code, for grown-ups.' }),
-          h('p', { style: 'margin-top:14px' }, reset));
+          h('p', { style: 'margin-top:14px;display:flex;gap:8px;flex-wrap:wrap' }, backup, reset));
         const sh = Kit.sheet('❔ How DSA Adventure works', box);
         reset.addEventListener('click', () => {
           if (confirm('Clear all stars, XP and your Memory Garden?')) { Kit.store.reset(); Memory.reset(); sh.close(); drawMap(); }
@@ -539,6 +541,7 @@
     })();
   </script>
   <script src="../js/refresh.js"></script>
+  <script src="../js/progress.js"></script>
 </body>
 
 </html>
