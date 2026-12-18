@@ -36,18 +36,18 @@ const DATA = [
     ],
     "simConfig": {
       "type": "array_pointers",
-      "inputDisplay": "s = 'A man, a plan, a canal: Panama'",
+      "inputDisplay": "s = 'race a car'",
       "array": [
-        "A",
-        "m",
+        "r",
         "a",
-        "n",
-        "...",
-        "n",
+        "c",
+        "e",
+        "␣",
         "a",
-        "m",
+        "␣",
+        "c",
         "a",
-        "P"
+        "r"
       ],
       "steps": [
         {
@@ -56,11 +56,11 @@ const DATA = [
             9
           ],
           "vars": {
-            "L": "'A'",
-            "R": "'P'",
-            "match": "'a'=='a'"
+            "L": "'r'",
+            "R": "'r'",
+            "match": true
           },
-          "msg": "Skip punctuation. Compare 'A'.lower() and 'P'.lower() -> matches 'a' == 'a'."
+          "msg": "Compare s[0]='r' and s[9]='r': match. Move both pointers inward."
         },
         {
           "active": [
@@ -68,11 +68,11 @@ const DATA = [
             8
           ],
           "vars": {
-            "L": "'m'",
-            "R": "'m'",
+            "L": "'a'",
+            "R": "'a'",
             "match": true
           },
-          "msg": "Advance pointers inward. Compare 'm' and 'm' -> match."
+          "msg": "Compare 'a' and 'a': match. Move inward."
         },
         {
           "active": [
@@ -80,11 +80,11 @@ const DATA = [
             7
           ],
           "vars": {
-            "L": "'a'",
-            "R": "'a'",
+            "L": "'c'",
+            "R": "'c'",
             "match": true
           },
-          "msg": "Advance pointers inward. Compare 'a' and 'a' -> match."
+          "msg": "Compare 'c' and 'c': match. Move inward."
         },
         {
           "active": [
@@ -92,22 +92,23 @@ const DATA = [
             6
           ],
           "vars": {
-            "L": "'n'",
-            "R": "'n'",
-            "match": true
+            "L": "'e'",
+            "R": "' ' (skip)",
+            "match": "—"
           },
-          "msg": "Advance pointers inward. Compare 'n' and 'n' -> match."
+          "msg": "s[6] is a space, not alphanumeric, so R skips left to index 5."
         },
         {
           "active": [
-            4,
+            3,
             5
           ],
           "vars": {
-            "pointersMeet": true,
-            "isPalindrome": true
+            "L": "'e'",
+            "R": "'a'",
+            "isPalindrome": false
           },
-          "msg": "Pointers cross at center. String is a valid palindrome! Complete!"
+          "msg": "Compare 'e' and 'a': mismatch. Return False ('raceacar' is not a palindrome)."
         }
       ]
     }
@@ -171,7 +172,7 @@ const DATA = [
             "R": 2,
             "sum": -3
           },
-          "msg": "i=0 (x=-4): L=-1, R=2. sum = -4 + (-1) + 2 = -3 < 0. Advance L."
+          "msg": "i=0 (x=-4): even the largest pair gives -4 + 1 + 2 = -1 < 0, so L keeps advancing and no triplet starts with -4."
         },
         {
           "active": [
@@ -326,7 +327,7 @@ const DATA = [
             "area": "8 * 5 = 40",
             "maxArea": 49
           },
-          "msg": "L=1 (h=8), R=6 (h=8): area = 40 < 49. Pointers contract inward."
+          "msg": "L=1 (h=8), R=6 (h=8): area = 8 * 5 = 40 < 49. Heights are equal, so move R to 5."
         },
         {
           "active": [
@@ -336,7 +337,7 @@ const DATA = [
           "vars": {
             "bestArea": 49
           },
-          "msg": "Pointers meet. Maximum water container area = 49. Complete!"
+          "msg": "R keeps moving left: areas 16, 15, 4 and 6 are all below 49. Pointers meet. Maximum area = 49 (indices 1 and 8). Complete!"
         }
       ]
     }
@@ -403,9 +404,9 @@ const DATA = [
             "R": 11,
             "lMax": 0,
             "rMax": 0,
-            "ans": 0
+            "water": 0
           },
-          "msg": "Initialize pointers at l=0 (val 0) and r=11 (val 1). Both boundary maximums start at 0."
+          "msg": "Start with l=0 (height 0) and r=11 (height 1). The lower side is always safe to settle, because the taller side guarantees a wall at least that high."
         },
         {
           "active": [
@@ -417,9 +418,9 @@ const DATA = [
             "R": 11,
             "lMax": 0,
             "rMax": 0,
-            "ans": 0
+            "water": 0
           },
-          "msg": "height[l]=0 < height[r]=1: lMax updated to max(0, 0)=0, water added = 0 - 0 = 0. Advance l to 1."
+          "msg": "height[0]=0 < height[11]=1: settle the left. lMax=0, water += 0 - 0 = 0. Move l to 1."
         },
         {
           "active": [
@@ -429,39 +430,39 @@ const DATA = [
           "vars": {
             "L": 1,
             "R": 10,
-            "lMax": 1,
+            "lMax": 0,
             "rMax": 1,
-            "ans": 0
+            "water": 0
           },
-          "msg": "height[l]=1 == height[r]=1: process right. rMax updated to 1, water added = 1 - 1 = 0. Decrement r to 10."
-        },
-        {
-          "active": [
-            1,
-            9
-          ],
-          "vars": {
-            "L": 1,
-            "R": 9,
-            "lMax": 1,
-            "rMax": 2,
-            "ans": 0
-          },
-          "msg": "height[r]=2 > height[l]=1: process left. lMax=1, height[1]=1 → water += 0. Advance l to 2."
+          "msg": "height[1]=1 >= height[11]=1: settle the right. rMax=1, water += 1 - 1 = 0. Move r to 10."
         },
         {
           "active": [
             2,
-            9
+            10
           ],
           "vars": {
             "L": 2,
-            "R": 9,
+            "R": 10,
             "lMax": 1,
-            "rMax": 2,
-            "ans": 1
+            "rMax": 1,
+            "water": 0
           },
-          "msg": "height[l]=0 < height[r]=1: lMax is 1 > height[2]=0. Trapped water += 1 - 0 = 1! Total water = 1."
+          "msg": "height[1]=1 < height[10]=2: settle the left. lMax=1, water += 1 - 1 = 0. Move l to 2."
+        },
+        {
+          "active": [
+            3,
+            10
+          ],
+          "vars": {
+            "L": 3,
+            "R": 10,
+            "lMax": 1,
+            "rMax": 1,
+            "water": 1
+          },
+          "msg": "height[2]=0 < height[10]=2: settle the left. lMax=1, water += 1 - 0 = 1. Move l to 3."
         },
         {
           "active": [
@@ -471,39 +472,94 @@ const DATA = [
           "vars": {
             "L": 3,
             "R": 9,
+            "lMax": 1,
+            "rMax": 2,
+            "water": 1
+          },
+          "msg": "height[3]=2 >= height[10]=2: settle the right. rMax=2, water += 2 - 2 = 0. Move r to 9."
+        },
+        {
+          "active": [
+            3,
+            8
+          ],
+          "vars": {
+            "L": 3,
+            "R": 8,
+            "lMax": 1,
+            "rMax": 2,
+            "water": 2
+          },
+          "msg": "height[3]=2 >= height[9]=1: settle the right. rMax=2, water += 2 - 1 = 1. Move r to 8."
+        },
+        {
+          "active": [
+            3,
+            7
+          ],
+          "vars": {
+            "L": 3,
+            "R": 7,
+            "lMax": 1,
+            "rMax": 2,
+            "water": 2
+          },
+          "msg": "height[3]=2 >= height[8]=2: settle the right. rMax=2, water += 2 - 2 = 0. Move r to 7."
+        },
+        {
+          "active": [
+            4,
+            7
+          ],
+          "vars": {
+            "L": 4,
+            "R": 7,
             "lMax": 2,
             "rMax": 2,
-            "ans": 1
+            "water": 2
           },
-          "msg": "height[l]=2 updates lMax to 2. No water at peak. Advance l to 4."
+          "msg": "height[3]=2 < height[7]=3: settle the left. lMax=2, water += 2 - 2 = 0. Move l to 4."
         },
         {
           "active": [
             5,
-            9
+            7
           ],
           "vars": {
             "L": 5,
-            "R": 9,
+            "R": 7,
             "lMax": 2,
             "rMax": 2,
-            "ans": 3
+            "water": 3
           },
-          "msg": "Stepping inward through indices 4 and 5 (trough between peaks 2 and 3). Accumulates 2 more water units. Total = 3."
+          "msg": "height[4]=1 < height[7]=3: settle the left. lMax=2, water += 2 - 1 = 1. Move l to 5."
         },
         {
           "active": [
-            7,
+            6,
+            7
+          ],
+          "vars": {
+            "L": 6,
+            "R": 7,
+            "lMax": 2,
+            "rMax": 2,
+            "water": 5
+          },
+          "msg": "height[5]=0 < height[7]=3: settle the left. lMax=2, water += 2 - 0 = 2. Move l to 6."
+        },
+        {
+          "active": [
             7
           ],
           "vars": {
             "L": 7,
             "R": 7,
-            "lMax": 3,
-            "rMax": 3,
-            "ans": 6
+            "lMax": 2,
+            "rMax": 2,
+            "water": 6
           },
-          "msg": "Pointers meet at highest peak index 7 (height 3). Total trapped water = 6 units. Complete!"
+          "msg": "height[6]=1 < height[7]=3: settle the left. lMax=2, water += 2 - 1 = 1. Move l to 7. Pointers meet. Total trapped water = 6."
         }
       ]
     }
@@ -746,7 +802,41 @@ const DATA = [
             "slow": 1,
             "fast": 1
           },
-          "msg": "Start slow and fast at nums[0] = 1."
+          "msg": "Treat each value as a pointer to an index (i -> nums[i]). Start slow = fast = nums[0] = 1."
+        },
+        {
+          "active": [
+            1,
+            3
+          ],
+          "vars": {
+            "slow": 3,
+            "fast": 2
+          },
+          "msg": "slow = nums[1] = 3. fast = nums[nums[1]] = nums[3] = 2."
+        },
+        {
+          "active": [
+            3,
+            4
+          ],
+          "vars": {
+            "slow": 2,
+            "fast": 2,
+            "meet": 2
+          },
+          "msg": "slow = nums[3] = 2. fast = nums[nums[2]] = nums[4] = 2. They meet at 2: there is a cycle."
+        },
+        {
+          "active": [
+            0
+          ],
+          "vars": {
+            "phase": "Find cycle entry",
+            "slow": 1,
+            "fast": 2
+          },
+          "msg": "Reset slow to nums[0] = 1. Now move both one step at a time."
         },
         {
           "active": [
@@ -757,41 +847,19 @@ const DATA = [
             "slow": 3,
             "fast": 4
           },
-          "msg": "Step 1: slow=nums[1]=3, fast=nums[nums[1]]=nums[3]=2 -> nums[2]=4."
-        },
-        {
-          "active": [
-            4,
-            4
-          ],
-          "vars": {
-            "slow": 4,
-            "fast": 4,
-            "intersect": 4
-          },
-          "msg": "Step 2: slow and fast meet at value 4! Cycle detected."
-        },
-        {
-          "active": [
-            0,
-            4
-          ],
-          "vars": {
-            "phase": "Find cycle entry",
-            "slow": 1,
-            "fast": 4
-          },
-          "msg": "Reset slow to nums[0]=1. Advance both 1 step at a time."
+          "msg": "slow = nums[1] = 3, fast = nums[2] = 4."
         },
         {
           "active": [
             3,
-            3
+            4
           ],
           "vars": {
+            "slow": 2,
+            "fast": 2,
             "duplicate": 2
           },
-          "msg": "Pointers meet at value 2! Duplicate number is 2. Complete!"
+          "msg": "slow = nums[3] = 2, fast = nums[4] = 2. They meet at the cycle entry: the duplicate is 2. Complete!"
         }
       ]
     }
@@ -1107,14 +1175,42 @@ const DATA = [
         },
         {
           "active": [
+            3,
+            4,
+            5
+          ],
+          "vars": {
+            "repeat": "'c'",
+            "jump_L": 3,
+            "window": "'abc'",
+            "maxLen": 3
+          },
+          "msg": "r=5 ('c'): 'c' was seen at index 2. Jump L = 3. Window 'abc', still length 3."
+        },
+        {
+          "active": [
             5,
-            6,
+            6
+          ],
+          "vars": {
+            "repeat": "'b'",
+            "jump_L": 5,
+            "window": "'cb'",
+            "maxLen": 3
+          },
+          "msg": "r=6 ('b'): 'b' was seen at index 4. Jump L = 5. Window 'cb'."
+        },
+        {
+          "active": [
             7
           ],
           "vars": {
+            "repeat": "'b'",
+            "jump_L": 7,
+            "window": "'b'",
             "bestLen": 3
           },
-          "msg": "Remaining characters contract window. Longest substring length = 3 ('abc'). Complete!"
+          "msg": "r=7 ('b'): 'b' was seen at index 6. Jump L = 7. Longest substring length = 3. Complete!"
         }
       ]
     }
@@ -1284,9 +1380,9 @@ const DATA = [
             "R": 5,
             "window": "'ADOBEC'",
             "missing": 0,
-            "minLen": 6
+            "best": "'ADOBEC' (6)"
           },
-          "msg": "Expand right to index 5 ('C'): contains all 'A','B','C'! Window is 'ADOBEC' (len 6)."
+          "msg": "Expand R to index 5 ('C'): the window now holds A, B and C. s[L]='A' is needed, so it can't shrink. Best = 'ADOBEC' (length 6)."
         },
         {
           "active": [
@@ -1294,20 +1390,49 @@ const DATA = [
             2,
             3,
             4,
+            5
+          ],
+          "vars": {
+            "L": 1,
+            "R": 5,
+            "missing": 1,
+            "need": "'A'"
+          },
+          "msg": "Drop 'A' to look for something shorter. One character is missing again ('A'). L = 1."
+        },
+        {
+          "active": [
             5,
             6,
             7,
             8,
-            9
+            9,
+            10
           ],
           "vars": {
-            "L": 1,
-            "R": 9,
-            "window": "'DOBECODEB'",
+            "L": 5,
+            "R": 10,
+            "window": "'CODEBA'",
             "missing": 0,
-            "minLen": 6
+            "best": "'ADOBEC' (6)"
           },
-          "msg": "Contract L to 1, expand R to 9 ('B'). Missing satisfied again."
+          "msg": "Expand R to index 10 ('A'): valid again. Shrink past D, O, the extra B and E until s[L]='C' is needed. 'CODEBA' is also length 6, so not better."
+        },
+        {
+          "active": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "vars": {
+            "L": 6,
+            "R": 10,
+            "missing": 1,
+            "need": "'C'"
+          },
+          "msg": "Drop 'C'. Missing 'C' again. L = 6."
         },
         {
           "active": [
@@ -1321,9 +1446,9 @@ const DATA = [
             "R": 12,
             "window": "'BANC'",
             "missing": 0,
-            "minLen": 4
+            "best": "'BANC' (4)"
           },
-          "msg": "Expand to end at index 12 ('C'). Contract left pointer up to index 9 ('B'). Window 'BANC' len = 4!"
+          "msg": "Expand R to index 12 ('C'): valid. Shrink past O, D, E until s[L]='B' is needed. 'BANC' has length 4: new best!"
         },
         {
           "active": [
@@ -1333,10 +1458,9 @@ const DATA = [
             12
           ],
           "vars": {
-            "res": "'BANC'",
-            "len": 4
+            "result": "'BANC'"
           },
-          "msg": "Right pointer reaches end. Minimal window substring found: 'BANC'."
+          "msg": "R has reached the end. Minimum window substring = 'BANC'. Complete!"
         }
       ]
     }
@@ -2378,7 +2502,7 @@ const DATA = [
             "t": 73,
             "stack": "[0(73)]"
           },
-          "msg": "Day 0 (73): Push index 0."
+          "msg": "Day 0 (73): nothing to resolve. Push index 0."
         },
         {
           "active": [
@@ -2387,10 +2511,11 @@ const DATA = [
           "vars": {
             "i": 1,
             "t": 74,
-            "resolves": "0(73)",
-            "ans[0]": "1 - 0 = 1"
+            "resolves": "0",
+            "ans[0]": "1 - 0 = 1",
+            "stack": "[1(74)]"
           },
-          "msg": "Day 1 (74) > 73: Pop 0. Wait time for day 0 is 1. Push 1."
+          "msg": "Day 1 (74) > 73: pop day 0, ans[0] = 1. Push 1."
         },
         {
           "active": [
@@ -2399,24 +2524,37 @@ const DATA = [
           "vars": {
             "i": 2,
             "t": 75,
-            "resolves": "1(74)",
-            "ans[1]": "2 - 1 = 1"
+            "resolves": "1",
+            "ans[1]": "2 - 1 = 1",
+            "stack": "[2(75)]"
           },
-          "msg": "Day 2 (75) > 74: Pop 1. Wait time for day 1 is 1. Push 2."
+          "msg": "Day 2 (75) > 74: pop day 1, ans[1] = 1. Push 2."
         },
         {
           "active": [
             3,
-            4,
+            4
+          ],
+          "vars": {
+            "i": "3, 4",
+            "t": "71, 69",
+            "stack": "[2(75), 3(71), 4(69)]"
+          },
+          "msg": "Days 3 (71) and 4 (69) are colder than the stack top. Push both."
+        },
+        {
+          "active": [
             5
           ],
           "vars": {
             "i": 5,
             "t": 72,
-            "resolves": "4(69)",
-            "ans[4]": "5 - 4 = 1"
+            "resolves": "4, 3",
+            "ans[4]": 1,
+            "ans[3]": 2,
+            "stack": "[2(75), 5(72)]"
           },
-          "msg": "Day 5 (72) > 69: Pop day 4. Day 4 wait time is 1."
+          "msg": "Day 5 (72): pop day 4 (69), ans[4] = 1, then day 3 (71), ans[3] = 2. 75 is warmer, so stop. Push 5."
         },
         {
           "active": [
@@ -2425,9 +2563,24 @@ const DATA = [
           "vars": {
             "i": 6,
             "t": 76,
-            "resolves": "5, 3, 2"
+            "resolves": "5, 2",
+            "ans[5]": 1,
+            "ans[2]": 4,
+            "stack": "[6(76)]"
           },
-          "msg": "Day 6 (76) resolves days 5, 3, and 2! Output: [1, 1, 4, 2, 1, 1, 0, 0]. Complete!"
+          "msg": "Day 6 (76): pop day 5 (72), ans[5] = 1, then day 2 (75), ans[2] = 4. Push 6."
+        },
+        {
+          "active": [
+            7
+          ],
+          "vars": {
+            "i": 7,
+            "t": 73,
+            "stack": "[6(76), 7(73)]",
+            "result": "[1, 1, 4, 2, 1, 1, 0, 0]"
+          },
+          "msg": "Day 7 (73): push. Days 6 and 7 never find a warmer day, so they stay 0. Output: [1, 1, 4, 2, 1, 1, 0, 0]. Complete!"
         }
       ]
     }
@@ -3317,48 +3470,64 @@ const DATA = [
           "active": [
             0,
             1,
-            2
+            2,
+            3,
+            4
           ],
           "vars": {
             "split": "Left [1, 3, 2], Right [3, 1]"
           },
-          "msg": "Divide array into halves: [1, 3, 2] and [3, 1]."
-        },
-        {
-          "active": [
-            1,
-            4
-          ],
-          "vars": {
-            "pair": "(3, 1)",
-            "3 > 2*1": true,
-            "count": 1
-          },
-          "msg": "Left value 3 > 2 * 1 (right value). Found reverse pair (3, 1)!"
-        },
-        {
-          "active": [
-            2,
-            4
-          ],
-          "vars": {
-            "pair": "(3, 1)",
-            "count": 2
-          },
-          "msg": "Second 3 in array also forms pair with 1. count=2."
+          "msg": "Merge sort splits the array into [1, 3, 2] and [3, 1], counting pairs inside each half and then across the halves."
         },
         {
           "active": [
             0,
             1,
-            2,
+            2
+          ],
+          "vars": {
+            "half": "[1, 3, 2]",
+            "pairs": 0,
+            "count": 0
+          },
+          "msg": "Left half [1, 3, 2]: no element is more than twice a later one (3 > 2*2? no). 0 pairs."
+        },
+        {
+          "active": [
+            3,
+            4
+          ],
+          "vars": {
+            "half": "[3, 1]",
+            "pair": "(3, 1)",
+            "check": "3 > 2*1",
+            "count": 1
+          },
+          "msg": "Right half [3, 1]: 3 > 2 * 1, so (index 3, index 4) is a reverse pair. count = 1."
+        },
+        {
+          "active": [
+            1,
+            4
+          ],
+          "vars": {
+            "left": "[1, 2, 3]",
+            "right": "[1, 3]",
+            "pair": "(3, 1)",
+            "count": 2
+          },
+          "msg": "Across halves (both sorted): left 3 (index 1) > 2 * 1 (index 4). Left 1 and 2 are not more than 2*1. count = 2."
+        },
+        {
+          "active": [
+            1,
             3,
             4
           ],
           "vars": {
             "totalReversePairs": 2
           },
-          "msg": "Sorted merge completed across all levels. Total reverse pairs = 2."
+          "msg": "All levels merged. Total reverse pairs = 2. Complete!"
         }
       ]
     }
@@ -3701,7 +3870,7 @@ const DATA = [
         },
         {
           "active": [
-            0
+            1
           ],
           "vars": {
             "i": 1,
@@ -4398,37 +4567,14 @@ const DATA = [
         {
           "active": [
             0,
-            1
+            1,
+            2
           ],
           "vars": {
-            "pairsCount": "{2:1, 0:2, 1:1, 3:1}",
-            "pairsComputed": 9
+            "pairAndCounts": "{0: 2, 1: 3, 2: 3, 3: 1}",
+            "pairs": 9
           },
-          "msg": "Compute all 9 pairwise ANDs. Values: 2&1=0 (count 2), 2&2=2, 1&1=1, etc."
-        },
-        {
-          "active": [
-            0
-          ],
-          "vars": {
-            "xy": 0,
-            "frequency": 2,
-            "z": "any",
-            "added": "2 * 3 = 6"
-          },
-          "msg": "Pairs with xy=0: 0 & z == 0 is True for all 3 values of z. Adds 2 * 3 = 6 triplets."
-        },
-        {
-          "active": [
-            1
-          ],
-          "vars": {
-            "xy": 2,
-            "frequency": 1,
-            "z": 1,
-            "added": "2 & 1 == 0 -> +2"
-          },
-          "msg": "Pairs with xy=2: 2 & 1 == 0 is True. Adds 2 triplets."
+          "msg": "Count x & y over all 9 ordered pairs: 2&2=2, 2&1=0, 2&3=2, 1&2=0, 1&1=1, 1&3=1, 3&2=2, 3&1=1, 3&3=3."
         },
         {
           "active": [
@@ -4437,9 +4583,50 @@ const DATA = [
             2
           ],
           "vars": {
-            "totalTriplets": 12
+            "xy": 0,
+            "pairs": 2,
+            "validZ": "2, 1, 3",
+            "added": "2 * 3 = 6",
+            "total": 6
           },
-          "msg": "Final tally: 12 valid triplets. Complete!"
+          "msg": "xy = 0 (2 pairs): 0 & z is 0 for every z. Adds 2 * 3 = 6."
+        },
+        {
+          "active": [
+            0
+          ],
+          "vars": {
+            "xy": 1,
+            "pairs": 3,
+            "validZ": "2",
+            "added": "3 * 1 = 3",
+            "total": 9
+          },
+          "msg": "xy = 1 (3 pairs): z needs bit 0 clear, so only z = 2 works. Adds 3 * 1 = 3."
+        },
+        {
+          "active": [
+            1
+          ],
+          "vars": {
+            "xy": 2,
+            "pairs": 3,
+            "validZ": "1",
+            "added": "3 * 1 = 3",
+            "total": 12
+          },
+          "msg": "xy = 2 (3 pairs): z needs bit 1 clear, so only z = 1 works. Adds 3 * 1 = 3."
+        },
+        {
+          "active": [],
+          "vars": {
+            "xy": 3,
+            "pairs": 1,
+            "validZ": "none",
+            "added": 0,
+            "total": 12
+          },
+          "msg": "xy = 3 (1 pair): every value shares a bit with 3, so nothing is added. Total = 12 triples. Complete!"
         }
       ]
     }
@@ -4956,23 +5143,58 @@ const DATA = [
       "steps": [
         {
           "active": [
-            6,
-            7,
-            8
+            0,
+            1,
+            2,
+            3
           ],
           "vars": {
-            "top4": "[4, 5, 5, 6]"
+            "heap": "[1, 2, 3, 3]",
+            "k": 4
           },
-          "msg": "Find top k=4 largest elements: [4, 5, 5, 6]."
+          "msg": "Fill a min-heap with the first k=4 values: [1, 2, 3, 3]."
+        },
+        {
+          "active": [
+            4
+          ],
+          "vars": {
+            "val": 2,
+            "heap": "[2, 2, 3, 3]"
+          },
+          "msg": "2 > heap top 1: pop 1, push 2."
         },
         {
           "active": [
             5
           ],
           "vars": {
+            "val": 4,
+            "heap": "[2, 3, 3, 4]"
+          },
+          "msg": "4 > heap top 2: pop 2, push 4."
+        },
+        {
+          "active": [
+            6,
+            7
+          ],
+          "vars": {
+            "val": "5, 5",
+            "heap": "[3, 4, 5, 5]"
+          },
+          "msg": "Each 5 beats the heap top: pop 2, then pop 3."
+        },
+        {
+          "active": [
+            8
+          ],
+          "vars": {
+            "val": 6,
+            "heap": "[4, 5, 5, 6]",
             "kthLargest": 4
           },
-          "msg": "4th largest element is 4. Complete!"
+          "msg": "6 > heap top 3: pop 3, push 6. The heap holds the 4 largest; its top 4 is the 4th largest. Complete!"
         }
       ]
     }
@@ -5026,22 +5248,42 @@ const DATA = [
           "active": [
             0,
             1,
-            2
+            2,
+            3,
+            4,
+            5
           ],
           "vars": {
             "freq": "{1: 3, 2: 2, 3: 1}"
           },
-          "msg": "Counter counts frequencies."
+          "msg": "Counter counts each value: 1 appears 3 times, 2 twice, 3 once."
         },
         {
           "active": [
             0,
-            1
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "vars": {
+            "byCount": "[(1, 3), (2, 2), (3, 1)]"
+          },
+          "msg": "most_common orders the counts from highest to lowest."
+        },
+        {
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4
           ],
           "vars": {
             "mostCommon2": "[1, 2]"
           },
-          "msg": "most_common(2) yields [1, 2]. Complete!"
+          "msg": "Keep the first k=2 values: [1, 2]. Complete!"
         }
       ]
     }
@@ -5101,9 +5343,9 @@ const DATA = [
           ],
           "vars": {
             "window": "[-1, 1, 3]",
-            "median": 1.0
+            "median": 1
           },
-          "msg": "Window 0..2 sorted: [-1, 1, 3]. Median is 1.0."
+          "msg": "Window 0..2 sorted: [-1, 1, 3]. Median = 1."
         },
         {
           "active": [
@@ -5113,9 +5355,9 @@ const DATA = [
           ],
           "vars": {
             "window": "[-3, -1, 3]",
-            "median": -1.0
+            "median": -1
           },
-          "msg": "Slide: drop 1, insert -3. Sorted: [-3, -1, 3]. Median is -1.0."
+          "msg": "Drop 1, add -3. Sorted: [-3, -1, 3]. Median = -1."
         },
         {
           "active": [
@@ -5125,9 +5367,9 @@ const DATA = [
           ],
           "vars": {
             "window": "[-3, -1, 5]",
-            "median": -1.0
+            "median": -1
           },
-          "msg": "Slide: drop 3, insert 5. Sorted: [-3, -1, 5]. Median is -1.0."
+          "msg": "Drop 3, add 5. Sorted: [-3, -1, 5]. Median = -1."
         },
         {
           "active": [
@@ -5136,10 +5378,35 @@ const DATA = [
             5
           ],
           "vars": {
-            "window": "[3, 5, 6]",
-            "median": 5.0
+            "window": "[-3, 3, 5]",
+            "median": 3
           },
-          "msg": "Sliding through end: outputs medians [1.0, -1.0, -1.0, 3.0, 5.0, 6.0]. Complete!"
+          "msg": "Drop -1, add 3. Sorted: [-3, 3, 5]. Median = 3."
+        },
+        {
+          "active": [
+            4,
+            5,
+            6
+          ],
+          "vars": {
+            "window": "[3, 5, 6]",
+            "median": 5
+          },
+          "msg": "Drop -3, add 6. Sorted: [3, 5, 6]. Median = 5."
+        },
+        {
+          "active": [
+            5,
+            6,
+            7
+          ],
+          "vars": {
+            "window": "[3, 6, 7]",
+            "median": 6,
+            "result": "[1, -1, -1, 3, 5, 6]"
+          },
+          "msg": "Drop 5, add 7. Sorted: [3, 6, 7]. Median = 6. Output: [1, -1, -1, 3, 5, 6]. Complete!"
         }
       ]
     }
@@ -5318,6 +5585,19 @@ const DATA = [
         },
         {
           "active": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "lo": 13,
+            "hi": 14,
+            "mid": 13
+          },
+          "msg": "mid=13: count <= 13 is 8 (>= 8). hi = 13."
+        },
+        {
+          "active": [
             1,
             2
           ],
@@ -5326,7 +5606,7 @@ const DATA = [
             "hi": 13,
             "kthSmallest": 13
           },
-          "msg": "Binary search converges to 13. The 8th smallest element is 13. Complete!"
+          "msg": "lo == hi == 13. The 8th smallest element is 13. Complete!"
         }
       ]
     }
@@ -5819,7 +6099,9 @@ const DATA = [
         {
           "active": [
             0,
-            1
+            1,
+            2,
+            3
           ],
           "vars": {
             "serialize": "1,2,#,#"
@@ -5830,7 +6112,11 @@ const DATA = [
           "active": [
             4,
             5,
-            8
+            6,
+            7,
+            8,
+            9,
+            10
           ],
           "vars": {
             "serialize": "3,4,#,#,5,#,#"
@@ -5897,8 +6183,8 @@ const DATA = [
       "inputDisplay": "root = [3, 9, 20, null, null, 15, 7]",
       "array": [
         "3",
-        "Left: 9 (depth 2)",
-        "Right: 20 -> 15, 7 (depth 3)"
+        "Left: 9",
+        "Right: 20 -> (15, 7)"
       ],
       "steps": [
         {
@@ -5906,36 +6192,40 @@ const DATA = [
             1
           ],
           "vars": {
-            "leaf 9": "depth 1 + 1 = 2"
+            "depth(9)": "1 + max(0, 0) = 1"
           },
-          "msg": "Node 9 has depth 2."
+          "msg": "Leaf 9: both children are None (depth 0), so depth(9) = 1."
         },
         {
           "active": [
             2
           ],
           "vars": {
-            "leaves 15, 7": "depth 3"
+            "depth(15)": 1,
+            "depth(7)": 1,
+            "depth(20)": "1 + max(1, 1) = 2"
           },
-          "msg": "Nodes 15 and 7 have depth 3."
+          "msg": "Leaves 15 and 7 have depth 1, so depth(20) = 2."
         },
         {
           "active": [
             0
           ],
           "vars": {
-            "root 3": "1 + max(2, 3) = 4"
+            "depth(3)": "1 + max(1, 2) = 3"
           },
-          "msg": "Root depth: 1 + max(left=1, right=2) = 3."
+          "msg": "Root 3: 1 + max(left=1, right=2) = 3."
         },
         {
           "active": [
-            0
+            0,
+            1,
+            2
           ],
           "vars": {
             "maxDepth": 3
           },
-          "msg": "Maximum tree depth is 3. Complete!"
+          "msg": "Maximum depth = 3. Complete!"
         }
       ]
     }
@@ -6196,10 +6486,11 @@ const DATA = [
             1
           ],
           "vars": {
-            "step": "board(1,0)='e'",
+            "step": "board(1,3)='e'",
+            "path": "(1,3) -> (1,2) -> (1,1)",
             "found": "'eat'"
           },
-          "msg": "Path: (1,0)'e' -> (1,2)'a' -> (1,1)'t'. Found 'eat'!"
+          "msg": "Path: (1,3)'e' -> (1,2)'a' -> (1,1)'t'. Found 'eat'!"
         },
         {
           "active": [
@@ -6209,7 +6500,7 @@ const DATA = [
           "vars": {
             "results": "['oath', 'eat']"
           },
-          "msg": "Search complete. Output: ['oath', 'eat']."
+          "msg": "'pea' has no start (no 'p' on the board) and 'rain' dies at 'r' (2,3), which has no neighbouring 'a'. Output: ['oath', 'eat']."
         }
       ]
     }
@@ -6411,21 +6702,21 @@ const DATA = [
             0
           ],
           "vars": {
-            "min": 0,
+            "minute": 0,
             "fresh": 6
           },
-          "msg": "Start with 1 rotten orange at (0,0)."
+          "msg": "One rotten orange at (0,0). Fresh count = 6."
         },
         {
           "active": [
-            0,
-            1
+            0
           ],
           "vars": {
-            "min": 1,
+            "minute": 1,
+            "newRotten": "[(0,1)]",
             "fresh": 5
           },
-          "msg": "Minute 1: spreads to (0,1)."
+          "msg": "Minute 1: rot spreads to (0,1). (1,0) is empty. Fresh = 5."
         },
         {
           "active": [
@@ -6433,11 +6724,44 @@ const DATA = [
             1
           ],
           "vars": {
-            "min": 4,
-            "fresh": 1,
-            "blocked": true
+            "minute": 2,
+            "newRotten": "[(0,2), (1,1)]",
+            "fresh": 3
           },
-          "msg": "Rot spreads but orange at (2,0) is blocked by 0s. fresh > 0 -> returns -1!"
+          "msg": "Minute 2: (0,2) and (1,1) rot. Fresh = 3."
+        },
+        {
+          "active": [
+            1
+          ],
+          "vars": {
+            "minute": 3,
+            "newRotten": "[(1,2)]",
+            "fresh": 2
+          },
+          "msg": "Minute 3: (1,2) rots. Fresh = 2."
+        },
+        {
+          "active": [
+            2
+          ],
+          "vars": {
+            "minute": 4,
+            "newRotten": "[(2,2)]",
+            "fresh": 1
+          },
+          "msg": "Minute 4: (2,2) rots. Fresh = 1."
+        },
+        {
+          "active": [
+            2
+          ],
+          "vars": {
+            "queue": "empty",
+            "fresh": 1,
+            "result": -1
+          },
+          "msg": "The queue is empty but (2,0) is still fresh: empty cells (1,0) and (2,1) cut it off. Return -1."
         }
       ]
     }
@@ -7513,10 +7837,11 @@ const DATA = [
             1
           ],
           "vars": {
-            "step": "board(1,0)='e'",
+            "step": "board(1,3)='e'",
+            "path": "(1,3) -> (1,2) -> (1,1)",
             "found": "'eat'"
           },
-          "msg": "Path: (1,0)'e' -> (1,2)'a' -> (1,1)'t'. Found 'eat'!"
+          "msg": "Path: (1,3)'e' -> (1,2)'a' -> (1,1)'t'. Found 'eat'!"
         },
         {
           "active": [
@@ -7526,7 +7851,7 @@ const DATA = [
           "vars": {
             "results": "['oath', 'eat']"
           },
-          "msg": "Search complete. Output: ['oath', 'eat']."
+          "msg": "'pea' has no start (no 'p' on the board) and 'rain' dies at 'r' (2,3), which has no neighbouring 'a'. Output: ['oath', 'eat']."
         }
       ]
     }
@@ -7904,39 +8229,50 @@ const DATA = [
             "pos": "(0,0)",
             "effort": 0
           },
-          "msg": "Start at (0,0) with effort 0."
+          "msg": "Dijkstra on effort: start at (0,0) with effort 0. A path costs its largest single height step."
         },
         {
           "active": [
             0
           ],
           "vars": {
-            "step": "(0,1) diff=1",
+            "settled": "(0,1), (0,2)",
             "effort": 1
           },
-          "msg": "Move (0,0)[1] -> (0,1)[2]: diff = 1. Path effort = 1."
+          "msg": "Top row: (0,1) costs |2-1| = 1, then (0,2) stays at 1 (step 0)."
         },
         {
           "active": [
-            0,
             1
           ],
           "vars": {
-            "step": "(0,2)[2] -> (1,2)[2]",
-            "effort": 1
+            "settled": "(1,2)",
+            "effort": 1,
+            "pending": "(2,2) via (1,2) = 3"
           },
-          "msg": "Move across top and right: height diff = 0. Path effort remains 1."
+          "msg": "(1,2) is reached with effort 1. Stepping down to (2,2) would cost |5-2| = 3, so (2,2) waits in the heap at 3."
+        },
+        {
+          "active": [
+            1,
+            2
+          ],
+          "vars": {
+            "settled": "(1,0), (2,0), (2,1)",
+            "effort": 2
+          },
+          "msg": "Left column: (1,0) and (2,0) each cost a step of 2, then (2,1) costs |3-5| = 2. All at effort 2."
         },
         {
           "active": [
             2
           ],
           "vars": {
-            "destination": "(2,2)[5]",
-            "stepDiff": "5-2=3",
-            "effort": 2
+            "destination": "(2,2)",
+            "path": "1 -> 3 -> 5 -> 3 -> 5",
+            "minEffort": 2
           },
-          "msg": "Route via (1,2)[2] -> (2,2)[5] has effort 2 (via (2,1)[3]). Minimal effort = 2. Complete!"
+          "msg": "From (2,1), (2,2) costs max(2, |5-3|) = 2 < 3. Popped at effort 2. Minimum effort = 2. Complete!"
         }
       ]
     }
@@ -8636,8 +8972,11 @@ const DATA = [
       "type": "matrix",
       "inputDisplay": "text1 = 'abcde', text2 = 'ace'",
       "array": [
-        "'abcde'",
-        "'ace'"
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
       ],
       "steps": [
         {
@@ -8645,30 +8984,65 @@ const DATA = [
             0
           ],
           "vars": {
-            "char": "'a' == 'a'",
+            "text1[0]": "'a'",
+            "text2[0]": "'a'",
             "lcs": 1
           },
-          "msg": "'a' matches 'a': LCS = 1."
+          "msg": "'a' == 'a': take the diagonal, dp = 0 + 1 = 1."
         },
         {
           "active": [
             1
           ],
           "vars": {
-            "char": "'c' == 'c'",
-            "lcs": 2
+            "text1[1]": "'b'",
+            "lcs": 1
           },
-          "msg": "'c' matches 'c': LCS = 2."
+          "msg": "'b' matches nothing in 'ce': dp carries the best neighbour, still 1."
         },
         {
           "active": [
             2
           ],
           "vars": {
-            "char": "'e' == 'e'",
+            "text1[2]": "'c'",
+            "text2[1]": "'c'",
+            "lcs": 2
+          },
+          "msg": "'c' == 'c': diagonal + 1 = 2."
+        },
+        {
+          "active": [
+            3
+          ],
+          "vars": {
+            "text1[3]": "'d'",
+            "lcs": 2
+          },
+          "msg": "'d' matches nothing in 'e': still 2."
+        },
+        {
+          "active": [
+            4
+          ],
+          "vars": {
+            "text1[4]": "'e'",
+            "text2[2]": "'e'",
             "lcs": 3
           },
-          "msg": "'e' matches 'e': LCS = 3. Longest common subsequence = 'ace' (len 3). Complete!"
+          "msg": "'e' == 'e': diagonal + 1 = 3."
+        },
+        {
+          "active": [
+            0,
+            2,
+            4
+          ],
+          "vars": {
+            "result": "'ace'",
+            "length": 3
+          },
+          "msg": "dp[5][3] = 3. Longest common subsequence = 'ace'. Complete!"
         }
       ]
     }
@@ -8711,8 +9085,11 @@ const DATA = [
       "type": "matrix",
       "inputDisplay": "word1 = 'horse', word2 = 'ros'",
       "array": [
-        "'horse'",
-        "'ros'"
+        "h",
+        "o",
+        "r",
+        "s",
+        "e"
       ],
       "steps": [
         {
@@ -8720,30 +9097,44 @@ const DATA = [
             0
           ],
           "vars": {
-            "step 1": "Replace 'h' with 'r'",
-            "word": "'rorse'"
+            "op": "Replace 'h' with 'r'",
+            "word": "'rorse'",
+            "ops": 1
           },
-          "msg": "Operation 1: Replace 'h' with 'r' -> 'rorse'."
-        },
-        {
-          "active": [
-            1
-          ],
-          "vars": {
-            "step 2": "Remove 'r'",
-            "word": "'rose'"
-          },
-          "msg": "Operation 2: Remove middle 'r' -> 'rose'."
+          "msg": "Operation 1: replace 'h' with 'r' -> 'rorse'."
         },
         {
           "active": [
             2
           ],
           "vars": {
-            "step 3": "Remove 'e'",
-            "word": "'ros'"
+            "op": "Delete 'r'",
+            "word": "'rose'",
+            "ops": 2
           },
-          "msg": "Operation 3: Remove 'e' -> 'ros'. Total edit distance = 3. Complete!"
+          "msg": "Operation 2: delete the 'r' at index 2 -> 'rose'."
+        },
+        {
+          "active": [
+            4
+          ],
+          "vars": {
+            "op": "Delete 'e'",
+            "word": "'ros'",
+            "ops": 3
+          },
+          "msg": "Operation 3: delete 'e' -> 'ros'."
+        },
+        {
+          "active": [
+            0,
+            2,
+            4
+          ],
+          "vars": {
+            "dp[5][3]": 3
+          },
+          "msg": "No sequence of 2 edits works, so the edit distance is 3. Complete!"
         }
       ]
     }

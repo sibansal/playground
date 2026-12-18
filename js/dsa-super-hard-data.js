@@ -62,9 +62,9 @@ const SUPER_HARD_DATA = [
             "R": 11,
             "lMax": 0,
             "rMax": 0,
-            "ans": 0
+            "water": 0
           },
-          "msg": "Initialize pointers at l=0 (val 0) and r=11 (val 1). Both boundary maximums start at 0."
+          "msg": "Start with l=0 (height 0) and r=11 (height 1). The lower side is always safe to settle, because the taller side guarantees a wall at least that high."
         },
         {
           "active": [
@@ -76,9 +76,9 @@ const SUPER_HARD_DATA = [
             "R": 11,
             "lMax": 0,
             "rMax": 0,
-            "ans": 0
+            "water": 0
           },
-          "msg": "height[l]=0 < height[r]=1: lMax updated to max(0, 0)=0, water added = 0 - 0 = 0. Advance l to 1."
+          "msg": "height[0]=0 < height[11]=1: settle the left. lMax=0, water += 0 - 0 = 0. Move l to 1."
         },
         {
           "active": [
@@ -88,39 +88,39 @@ const SUPER_HARD_DATA = [
           "vars": {
             "L": 1,
             "R": 10,
-            "lMax": 1,
+            "lMax": 0,
             "rMax": 1,
-            "ans": 0
+            "water": 0
           },
-          "msg": "height[l]=1 == height[r]=1: process right. rMax updated to 1, water added = 1 - 1 = 0. Decrement r to 10."
-        },
-        {
-          "active": [
-            1,
-            9
-          ],
-          "vars": {
-            "L": 1,
-            "R": 9,
-            "lMax": 1,
-            "rMax": 2,
-            "ans": 0
-          },
-          "msg": "height[r]=2 > height[l]=1: process left. lMax=1, height[1]=1 → water += 0. Advance l to 2."
+          "msg": "height[1]=1 >= height[11]=1: settle the right. rMax=1, water += 1 - 1 = 0. Move r to 10."
         },
         {
           "active": [
             2,
-            9
+            10
           ],
           "vars": {
             "L": 2,
-            "R": 9,
+            "R": 10,
             "lMax": 1,
-            "rMax": 2,
-            "ans": 1
+            "rMax": 1,
+            "water": 0
           },
-          "msg": "height[l]=0 < height[r]=1: lMax is 1 > height[2]=0. Trapped water += 1 - 0 = 1! Total water = 1."
+          "msg": "height[1]=1 < height[10]=2: settle the left. lMax=1, water += 1 - 1 = 0. Move l to 2."
+        },
+        {
+          "active": [
+            3,
+            10
+          ],
+          "vars": {
+            "L": 3,
+            "R": 10,
+            "lMax": 1,
+            "rMax": 1,
+            "water": 1
+          },
+          "msg": "height[2]=0 < height[10]=2: settle the left. lMax=1, water += 1 - 0 = 1. Move l to 3."
         },
         {
           "active": [
@@ -130,39 +130,94 @@ const SUPER_HARD_DATA = [
           "vars": {
             "L": 3,
             "R": 9,
+            "lMax": 1,
+            "rMax": 2,
+            "water": 1
+          },
+          "msg": "height[3]=2 >= height[10]=2: settle the right. rMax=2, water += 2 - 2 = 0. Move r to 9."
+        },
+        {
+          "active": [
+            3,
+            8
+          ],
+          "vars": {
+            "L": 3,
+            "R": 8,
+            "lMax": 1,
+            "rMax": 2,
+            "water": 2
+          },
+          "msg": "height[3]=2 >= height[9]=1: settle the right. rMax=2, water += 2 - 1 = 1. Move r to 8."
+        },
+        {
+          "active": [
+            3,
+            7
+          ],
+          "vars": {
+            "L": 3,
+            "R": 7,
+            "lMax": 1,
+            "rMax": 2,
+            "water": 2
+          },
+          "msg": "height[3]=2 >= height[8]=2: settle the right. rMax=2, water += 2 - 2 = 0. Move r to 7."
+        },
+        {
+          "active": [
+            4,
+            7
+          ],
+          "vars": {
+            "L": 4,
+            "R": 7,
             "lMax": 2,
             "rMax": 2,
-            "ans": 1
+            "water": 2
           },
-          "msg": "height[l]=2 updates lMax to 2. No water at peak. Advance l to 4."
+          "msg": "height[3]=2 < height[7]=3: settle the left. lMax=2, water += 2 - 2 = 0. Move l to 4."
         },
         {
           "active": [
             5,
-            9
+            7
           ],
           "vars": {
             "L": 5,
-            "R": 9,
+            "R": 7,
             "lMax": 2,
             "rMax": 2,
-            "ans": 3
+            "water": 3
           },
-          "msg": "Stepping inward through indices 4 and 5 (trough between peaks 2 and 3). Accumulates 2 more water units. Total = 3."
+          "msg": "height[4]=1 < height[7]=3: settle the left. lMax=2, water += 2 - 1 = 1. Move l to 5."
         },
         {
           "active": [
-            7,
+            6,
+            7
+          ],
+          "vars": {
+            "L": 6,
+            "R": 7,
+            "lMax": 2,
+            "rMax": 2,
+            "water": 5
+          },
+          "msg": "height[5]=0 < height[7]=3: settle the left. lMax=2, water += 2 - 0 = 2. Move l to 6."
+        },
+        {
+          "active": [
             7
           ],
           "vars": {
             "L": 7,
             "R": 7,
-            "lMax": 3,
-            "rMax": 3,
-            "ans": 6
+            "lMax": 2,
+            "rMax": 2,
+            "water": 6
           },
-          "msg": "Pointers meet at highest peak index 7 (height 3). Total trapped water = 6 units. Complete!"
+          "msg": "height[6]=1 < height[7]=3: settle the left. lMax=2, water += 2 - 1 = 1. Move l to 7. Pointers meet. Total trapped water = 6."
         }
       ]
     }
@@ -693,6 +748,18 @@ const SUPER_HARD_DATA = [
         },
         {
           "active": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "op": "erase(0)",
+            "res": "False"
+          },
+          "msg": "erase(0): the same top-down search finds no 0, so nothing is unlinked. Return False."
+        },
+        {
+          "active": [
             2
           ],
           "vars": {
@@ -700,17 +767,7 @@ const SUPER_HARD_DATA = [
             "curr": "L0 node 1",
             "res": "True"
           },
-          "msg": "search(1): Drops down to L0, next node is 1 == target. Found! Return True."
-        },
-        {
-          "active": [
-            1
-          ],
-          "vars": {
-            "op": "erase(2)",
-            "removed": 2
-          },
-          "msg": "erase(2): Unlinks node 2 from L1 and L0. Levels updated in O(log N)."
+          "msg": "search(1): L2 and L1 both point past 1, so drop to L0, where the next node is 1. Return True."
         }
       ]
     }
@@ -782,9 +839,9 @@ const SUPER_HARD_DATA = [
             "R": 5,
             "window": "'ADOBEC'",
             "missing": 0,
-            "minLen": 6
+            "best": "'ADOBEC' (6)"
           },
-          "msg": "Expand right to index 5 ('C'): contains all 'A','B','C'! Window is 'ADOBEC' (len 6)."
+          "msg": "Expand R to index 5 ('C'): the window now holds A, B and C. s[L]='A' is needed, so it can't shrink. Best = 'ADOBEC' (length 6)."
         },
         {
           "active": [
@@ -792,20 +849,49 @@ const SUPER_HARD_DATA = [
             2,
             3,
             4,
+            5
+          ],
+          "vars": {
+            "L": 1,
+            "R": 5,
+            "missing": 1,
+            "need": "'A'"
+          },
+          "msg": "Drop 'A' to look for something shorter. One character is missing again ('A'). L = 1."
+        },
+        {
+          "active": [
             5,
             6,
             7,
             8,
-            9
+            9,
+            10
           ],
           "vars": {
-            "L": 1,
-            "R": 9,
-            "window": "'DOBECODEB'",
+            "L": 5,
+            "R": 10,
+            "window": "'CODEBA'",
             "missing": 0,
-            "minLen": 6
+            "best": "'ADOBEC' (6)"
           },
-          "msg": "Contract L to 1, expand R to 9 ('B'). Missing satisfied again."
+          "msg": "Expand R to index 10 ('A'): valid again. Shrink past D, O, the extra B and E until s[L]='C' is needed. 'CODEBA' is also length 6, so not better."
+        },
+        {
+          "active": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "vars": {
+            "L": 6,
+            "R": 10,
+            "missing": 1,
+            "need": "'C'"
+          },
+          "msg": "Drop 'C'. Missing 'C' again. L = 6."
         },
         {
           "active": [
@@ -819,9 +905,9 @@ const SUPER_HARD_DATA = [
             "R": 12,
             "window": "'BANC'",
             "missing": 0,
-            "minLen": 4
+            "best": "'BANC' (4)"
           },
-          "msg": "Expand to end at index 12 ('C'). Contract left pointer up to index 9 ('B'). Window 'BANC' len = 4!"
+          "msg": "Expand R to index 12 ('C'): valid. Shrink past O, D, E until s[L]='B' is needed. 'BANC' has length 4: new best!"
         },
         {
           "active": [
@@ -831,10 +917,9 @@ const SUPER_HARD_DATA = [
             12
           ],
           "vars": {
-            "res": "'BANC'",
-            "len": 4
+            "result": "'BANC'"
           },
-          "msg": "Right pointer reaches end. Minimal window substring found: 'BANC'."
+          "msg": "R has reached the end. Minimum window substring = 'BANC'. Complete!"
         }
       ]
     }
@@ -1015,16 +1100,45 @@ const SUPER_HARD_DATA = [
       "steps": [
         {
           "active": [
+            0
+          ],
+          "vars": {
+            "pass": "atMost(2)",
+            "r": 0,
+            "window": "[1]",
+            "added": 1,
+            "total": 1
+          },
+          "msg": "atMost(2): each r adds (r - L + 1) subarrays ending at r. r=0: window [1], +1. Total 1."
+        },
+        {
+          "active": [
             0,
             1
           ],
           "vars": {
-            "step": "atMost(2)",
+            "pass": "atMost(2)",
+            "r": 1,
             "window": "[1, 2]",
-            "distinct": 2,
-            "subarrays": 3
+            "added": 2,
+            "total": 3
           },
-          "msg": "Run atMost(2): window [1, 2] has 2 distinct. Valid ending at r=1: 2 subarrays."
+          "msg": "r=1: window [1, 2] has 2 distinct, +2. Total 3."
+        },
+        {
+          "active": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "pass": "atMost(2)",
+            "r": 2,
+            "window": "[1, 2, 1]",
+            "added": 3,
+            "total": 6
+          },
+          "msg": "r=2: still 2 distinct, +3. Total 6."
         },
         {
           "active": [
@@ -1034,23 +1148,41 @@ const SUPER_HARD_DATA = [
             3
           ],
           "vars": {
-            "step": "atMost(2)",
+            "pass": "atMost(2)",
+            "r": 3,
             "window": "[1, 2, 1, 2]",
-            "distinct": 2,
-            "subarrays": 10
+            "added": 4,
+            "total": 10
           },
-          "msg": "Expand through index 3: window [1, 2, 1, 2] still has 2 distinct. atMost(2) total = 12."
+          "msg": "r=3: still 2 distinct, +4. Total 10."
         },
         {
           "active": [
-            0
+            3,
+            4
           ],
           "vars": {
-            "step": "atMost(1)",
-            "distinct": 1,
-            "subarrays": 5
+            "pass": "atMost(2)",
+            "r": 4,
+            "window": "[2, 3]",
+            "added": 2,
+            "total": 12
           },
-          "msg": "Run atMost(1): counts subarrays with at most 1 distinct value. Total = 5."
+          "msg": "r=4 adds 3, making 3 distinct. Shrink L to 3: window [2, 3], +2. atMost(2) = 12."
+        },
+        {
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "vars": {
+            "pass": "atMost(1)",
+            "total": 5
+          },
+          "msg": "atMost(1): no two neighbours are equal, so every window is a single element. 5 subarrays."
         },
         {
           "active": [
@@ -1063,7 +1195,7 @@ const SUPER_HARD_DATA = [
           "vars": {
             "result": "12 - 5 = 7"
           },
-          "msg": "Difference: atMost(2) - atMost(1) = 12 - 5 = 7 good subarrays. Done!"
+          "msg": "Exactly 2 distinct = atMost(2) - atMost(1) = 12 - 5 = 7. Complete!"
         }
       ]
     }
@@ -1265,14 +1397,15 @@ const SUPER_HARD_DATA = [
         },
         {
           "active": [
-            1
+            0,
+            2
           ],
           "vars": {
             "c1": 2,
             "c2": 2,
             "count": 4
           },
-          "msg": "Symmetrically scan other column pairs. Column 2 yields 2 more zeroes. Total count = 4."
+          "msg": "Every value is >= 0, so only all-zero blocks sum to 0. Column 2 alone adds (0,2) and (2,2); wider column ranges include a 1. Total count = 4."
         }
       ]
     }
@@ -1321,19 +1454,17 @@ const SUPER_HARD_DATA = [
       ],
       "steps": [
         {
-          "active": [
-            0
-          ],
+          "active": [],
           "vars": {
             "prefix": "[0, 2, 1, 3]",
             "deque": "[0]",
             "ans": "inf"
           },
-          "msg": "Compute prefix sums P = [0, 2, 1, 3]. Push index 0 into deque."
+          "msg": "Compute prefix sums P = [0, 2, 1, 3]. Push index 0 into deque. P[j] is the sum of nums[0..j-1], so P index j ends just before nums index j."
         },
         {
           "active": [
-            1
+            0
           ],
           "vars": {
             "j": 1,
@@ -1344,7 +1475,8 @@ const SUPER_HARD_DATA = [
         },
         {
           "active": [
-            2
+            0,
+            1
           ],
           "vars": {
             "j": 2,
@@ -1355,7 +1487,9 @@ const SUPER_HARD_DATA = [
         },
         {
           "active": [
-            3
+            0,
+            1,
+            2
           ],
           "vars": {
             "j": 3,
@@ -1366,7 +1500,9 @@ const SUPER_HARD_DATA = [
         },
         {
           "active": [
-            3
+            0,
+            1,
+            2
           ],
           "vars": {
             "res": 3
@@ -2031,18 +2167,16 @@ const SUPER_HARD_DATA = [
       ],
       "steps": [
         {
-          "active": [
-            0
-          ],
+          "active": [],
           "vars": {
             "P": "[0, 2, 1, 3]",
             "deque": "[0]"
           },
-          "msg": "Compute prefix sums P=[0, 2, 1, 3]. Initialize deque with index 0."
+          "msg": "Compute prefix sums P=[0, 2, 1, 3]. Initialize deque with index 0. P[j] is the sum of nums[0..j-1], so P index j ends just before nums index j."
         },
         {
           "active": [
-            1
+            0
           ],
           "vars": {
             "j": 1,
@@ -2053,7 +2187,8 @@ const SUPER_HARD_DATA = [
         },
         {
           "active": [
-            2
+            0,
+            1
           ],
           "vars": {
             "j": 2,
@@ -2064,7 +2199,9 @@ const SUPER_HARD_DATA = [
         },
         {
           "active": [
-            3
+            0,
+            1,
+            2
           ],
           "vars": {
             "j": 3,
@@ -2258,9 +2395,9 @@ const SUPER_HARD_DATA = [
           "vars": {
             "i": 0,
             "dp[0]": 10,
-            "deque": "[10]"
+            "deque": "[0(10)]"
           },
-          "msg": "i=0: nums[0]=10. Push to deque."
+          "msg": "i=0: dp[0] = 10. Push index 0."
         },
         {
           "active": [
@@ -2268,10 +2405,10 @@ const SUPER_HARD_DATA = [
           ],
           "vars": {
             "i": 1,
-            "dp[1]": "2+10=12",
-            "deque": "[12]"
+            "dp[1]": "2 + 10 = 12",
+            "deque": "[1(12)]"
           },
-          "msg": "i=1: nums[1] += deque front (10) = 12. 12 dominates 10. Deque: [12]."
+          "msg": "i=1: dp[1] = 2 + front dp 10 = 12. 10 <= 12, so pop index 0. Deque: [1]."
         },
         {
           "active": [
@@ -2279,10 +2416,10 @@ const SUPER_HARD_DATA = [
           ],
           "vars": {
             "i": 2,
-            "dp[2]": "-10+12=2",
-            "deque": "[12, 2]"
+            "dp[2]": "-10 + 12 = 2",
+            "deque": "[1(12), 2(2)]"
           },
-          "msg": "i=2: nums[2] += 12 = 2. Deque: [12, 2]. Evict 0 (out of range k=2)."
+          "msg": "i=2: dp[2] = -10 + 12 = 2. 2 is positive and smaller, so append it. Deque: [1, 2]."
         },
         {
           "active": [
@@ -2290,10 +2427,11 @@ const SUPER_HARD_DATA = [
           ],
           "vars": {
             "i": 3,
-            "dp[3]": "5+2=7",
-            "deque": "[7]"
+            "window": "1..2",
+            "dp[3]": "5 + 12 = 17",
+            "deque": "[3(17)]"
           },
-          "msg": "i=3: nums[3] += deque front (2) = 7. 7 dominates 2. Deque: [7]."
+          "msg": "i=3: indices 1..2 are within k=2, so the front 12 is still usable. dp[3] = 5 + 12 = 17. Pop 2 and 1. Deque: [3]."
         },
         {
           "active": [
@@ -2301,10 +2439,10 @@ const SUPER_HARD_DATA = [
           ],
           "vars": {
             "i": 4,
-            "dp[4]": "20+7=27",
-            "max": 27
+            "dp[4]": "20 + 17 = 37",
+            "max": 37
           },
-          "msg": "i=4: nums[4] += 7 = 27. Max subsequence sum = 27. Done!"
+          "msg": "i=4: dp[4] = 20 + 17 = 37. Answer = max(dp) = 37 (subsequence 10, 2, 5, 20). Complete!"
         }
       ]
     }
@@ -2358,48 +2496,64 @@ const SUPER_HARD_DATA = [
           "active": [
             0,
             1,
-            2
+            2,
+            3,
+            4
           ],
           "vars": {
             "split": "Left [1, 3, 2], Right [3, 1]"
           },
-          "msg": "Divide array into halves: [1, 3, 2] and [3, 1]."
-        },
-        {
-          "active": [
-            1,
-            4
-          ],
-          "vars": {
-            "pair": "(3, 1)",
-            "3 > 2*1": true,
-            "count": 1
-          },
-          "msg": "Left value 3 > 2 * 1 (right value). Found reverse pair (3, 1)!"
-        },
-        {
-          "active": [
-            2,
-            4
-          ],
-          "vars": {
-            "pair": "(3, 1)",
-            "count": 2
-          },
-          "msg": "Second 3 in array also forms pair with 1. count=2."
+          "msg": "Merge sort splits the array into [1, 3, 2] and [3, 1], counting pairs inside each half and then across the halves."
         },
         {
           "active": [
             0,
             1,
-            2,
+            2
+          ],
+          "vars": {
+            "half": "[1, 3, 2]",
+            "pairs": 0,
+            "count": 0
+          },
+          "msg": "Left half [1, 3, 2]: no element is more than twice a later one (3 > 2*2? no). 0 pairs."
+        },
+        {
+          "active": [
+            3,
+            4
+          ],
+          "vars": {
+            "half": "[3, 1]",
+            "pair": "(3, 1)",
+            "check": "3 > 2*1",
+            "count": 1
+          },
+          "msg": "Right half [3, 1]: 3 > 2 * 1, so (index 3, index 4) is a reverse pair. count = 1."
+        },
+        {
+          "active": [
+            1,
+            4
+          ],
+          "vars": {
+            "left": "[1, 2, 3]",
+            "right": "[1, 3]",
+            "pair": "(3, 1)",
+            "count": 2
+          },
+          "msg": "Across halves (both sorted): left 3 (index 1) > 2 * 1 (index 4). Left 1 and 2 are not more than 2*1. count = 2."
+        },
+        {
+          "active": [
+            1,
             3,
             4
           ],
           "vars": {
             "totalReversePairs": 2
           },
-          "msg": "Sorted merge completed across all levels. Total reverse pairs = 2."
+          "msg": "All levels merged. Total reverse pairs = 2. Complete!"
         }
       ]
     }
@@ -2537,24 +2691,50 @@ const SUPER_HARD_DATA = [
       "type": "array_pointers",
       "inputDisplay": "nums = [3, 6, 9, 1]",
       "array": [
-        1,
         3,
         6,
-        9
+        9,
+        1
       ],
       "steps": [
         {
           "active": [
-            0,
-            3
+            3,
+            2
           ],
           "vars": {
             "min": 1,
             "max": 9,
             "n": 4,
-            "bucketSize": 2
+            "bucketSize": "(9 - 1) // 3 = 2",
+            "buckets": 5
           },
-          "msg": "min=1, max=9, n=4. Bucket size = (9 - 1) // 3 = 2."
+          "msg": "min=1, max=9, n=4. Bucket size = max(1, (9 - 1) // 3) = 2, so there are (9 - 1) // 2 + 1 = 5 buckets."
+        },
+        {
+          "active": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "vars": {
+            "placement": "3->B1, 6->B2, 9->B4, 1->B0",
+            "buckets": "B0:[1,1] B1:[3,3] B2:[6,6] B3:empty B4:[9,9]"
+          },
+          "msg": "Bucket = (x - 1) // 2. Each bucket keeps only its min and max. B3 stays empty."
+        },
+        {
+          "active": [
+            3,
+            0
+          ],
+          "vars": {
+            "prev": 1,
+            "gap(B1)": "3 - 1 = 2",
+            "maxGap": 2
+          },
+          "msg": "Walk buckets in order. B0 sets prev=1. B1 min 3: gap 3 - 1 = 2."
         },
         {
           "active": [
@@ -2562,9 +2742,11 @@ const SUPER_HARD_DATA = [
             1
           ],
           "vars": {
-            "buckets": "B0:[1,1], B1:[3,3], B2:[float('inf'), -inf], B3:[6,6], B4:[9,9]"
+            "prev": 3,
+            "gap(B2)": "6 - 3 = 3",
+            "maxGap": 3
           },
-          "msg": "Distribute elements into buckets by value range."
+          "msg": "B2 min 6: gap 6 - 3 = 3. New maxGap = 3."
         },
         {
           "active": [
@@ -2572,32 +2754,11 @@ const SUPER_HARD_DATA = [
             2
           ],
           "vars": {
-            "gap(B0, B1)": "3 - 1 = 2",
-            "maxGap": 2
-          },
-          "msg": "Gap between B0 max (1) and B1 min (3) is 2."
-        },
-        {
-          "active": [
-            2,
-            3
-          ],
-          "vars": {
-            "gap(B1, B3)": "6 - 3 = 3",
+            "prev": 6,
+            "gap(B4)": "9 - 6 = 3",
             "maxGap": 3
           },
-          "msg": "B2 is empty! Gap between B1 max (3) and B3 min (6) is 3."
-        },
-        {
-          "active": [
-            3,
-            4
-          ],
-          "vars": {
-            "gap(B3, B4)": "9 - 6 = 3",
-            "maxGap": 3
-          },
-          "msg": "Gap between B3 max (6) and B4 min (9) is 3. Maximum gap = 3!"
+          "msg": "B3 is empty, skip it. B4 min 9: gap 9 - 6 = 3. Maximum gap = 3. Complete!"
         }
       ]
     }
@@ -2659,7 +2820,7 @@ const SUPER_HARD_DATA = [
         },
         {
           "active": [
-            0
+            1
           ],
           "vars": {
             "i": 1,
@@ -2785,6 +2946,38 @@ const SUPER_HARD_DATA = [
         {
           "active": [
             0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "vars": {
+            "lo": 16,
+            "hi": 21,
+            "mid": 18,
+            "parts": "[7, 2, 5] (14), [10, 8] (18)"
+          },
+          "msg": "mid=18: [7, 2, 5] = 14 and [10, 8] = 18 fit in 2 parts. hi = 18."
+        },
+        {
+          "active": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "vars": {
+            "lo": 16,
+            "hi": 18,
+            "mid": 17,
+            "parts": "[7, 2, 5], [10], [8]"
+          },
+          "msg": "mid=17: 10 + 8 = 18 > 17 forces a 3rd part. Too small: lo = 18."
+        },
+        {
+          "active": [
+            0,
             4
           ],
           "vars": {
@@ -2792,7 +2985,7 @@ const SUPER_HARD_DATA = [
             "hi": 18,
             "ans": 18
           },
-          "msg": "Binary search converges to lo = 18. Minimal largest sum = 18."
+          "msg": "lo == hi == 18. Minimal largest sum = 18. Complete!"
         }
       ]
     }
@@ -3012,7 +3205,7 @@ const SUPER_HARD_DATA = [
     ],
     "simConfig": {
       "type": "intervals",
-      "inputDisplay": "addRange(10, 20), removeRange(14, 16), queryRange(10, 14)",
+      "inputDisplay": "addRange(10, 20), removeRange(14, 16), queryRange(10, 14)->True, queryRange(13, 15)->False, queryRange(16, 17)->True",
       "array": [
         "[10, 20)"
       ],
@@ -3056,6 +3249,16 @@ const SUPER_HARD_DATA = [
             "result": "False"
           },
           "msg": "queryRange(13, 15): crosses hole [14, 16) -> False."
+        },
+        {
+          "active": [
+            0
+          ],
+          "vars": {
+            "op": "queryRange(16, 17)",
+            "result": "True"
+          },
+          "msg": "queryRange(16, 17): inside [16, 20) -> True. Complete!"
         }
       ]
     }
@@ -3199,37 +3402,14 @@ const SUPER_HARD_DATA = [
         {
           "active": [
             0,
-            1
+            1,
+            2
           ],
           "vars": {
-            "pairsCount": "{2:1, 0:2, 1:1, 3:1}",
-            "pairsComputed": 9
+            "pairAndCounts": "{0: 2, 1: 3, 2: 3, 3: 1}",
+            "pairs": 9
           },
-          "msg": "Compute all 9 pairwise ANDs. Values: 2&1=0 (count 2), 2&2=2, 1&1=1, etc."
-        },
-        {
-          "active": [
-            0
-          ],
-          "vars": {
-            "xy": 0,
-            "frequency": 2,
-            "z": "any",
-            "added": "2 * 3 = 6"
-          },
-          "msg": "Pairs with xy=0: 0 & z == 0 is True for all 3 values of z. Adds 2 * 3 = 6 triplets."
-        },
-        {
-          "active": [
-            1
-          ],
-          "vars": {
-            "xy": 2,
-            "frequency": 1,
-            "z": 1,
-            "added": "2 & 1 == 0 -> +2"
-          },
-          "msg": "Pairs with xy=2: 2 & 1 == 0 is True. Adds 2 triplets."
+          "msg": "Count x & y over all 9 ordered pairs: 2&2=2, 2&1=0, 2&3=2, 1&2=0, 1&1=1, 1&3=1, 3&2=2, 3&1=1, 3&3=3."
         },
         {
           "active": [
@@ -3238,9 +3418,50 @@ const SUPER_HARD_DATA = [
             2
           ],
           "vars": {
-            "totalTriplets": 12
+            "xy": 0,
+            "pairs": 2,
+            "validZ": "2, 1, 3",
+            "added": "2 * 3 = 6",
+            "total": 6
           },
-          "msg": "Final tally: 12 valid triplets. Complete!"
+          "msg": "xy = 0 (2 pairs): 0 & z is 0 for every z. Adds 2 * 3 = 6."
+        },
+        {
+          "active": [
+            0
+          ],
+          "vars": {
+            "xy": 1,
+            "pairs": 3,
+            "validZ": "2",
+            "added": "3 * 1 = 3",
+            "total": 9
+          },
+          "msg": "xy = 1 (3 pairs): z needs bit 0 clear, so only z = 2 works. Adds 3 * 1 = 3."
+        },
+        {
+          "active": [
+            1
+          ],
+          "vars": {
+            "xy": 2,
+            "pairs": 3,
+            "validZ": "1",
+            "added": "3 * 1 = 3",
+            "total": 12
+          },
+          "msg": "xy = 2 (3 pairs): z needs bit 1 clear, so only z = 1 works. Adds 3 * 1 = 3."
+        },
+        {
+          "active": [],
+          "vars": {
+            "xy": 3,
+            "pairs": 1,
+            "validZ": "none",
+            "added": 0,
+            "total": 12
+          },
+          "msg": "xy = 3 (1 pair): every value shares a bit with 3, so nothing is added. Total = 12 triples. Complete!"
         }
       ]
     }
@@ -3291,25 +3512,28 @@ const SUPER_HARD_DATA = [
       "steps": [
         {
           "active": [
-            0
+            0,
+            1,
+            2,
+            3
           ],
           "vars": {
-            "mask": "0001 (1)",
-            "node": 0,
+            "queue": "(0,0001) (1,0010) (2,0100) (3,1000)",
             "depth": 0
           },
-          "msg": "Start BFS from each node with its own bit set."
+          "msg": "Seed the BFS with every node at once, each with only its own bit set. A state is (node, visited mask)."
         },
         {
           "active": [
-            1
+            1,
+            0
           ],
           "vars": {
-            "mask": "0011 (3)",
-            "node": 1,
+            "path": "1 -> 0",
+            "mask": "0011",
             "depth": 1
           },
-          "msg": "Step 0 -> 1: mask becomes 0011. Depth = 1."
+          "msg": "From leaf 1, step to the centre: mask 0011, depth 1."
         },
         {
           "active": [
@@ -3317,11 +3541,23 @@ const SUPER_HARD_DATA = [
             2
           ],
           "vars": {
-            "mask": "0111 (7)",
-            "node": 2,
+            "path": "1 -> 0 -> 2",
+            "mask": "0111",
+            "depth": 2
+          },
+          "msg": "Visit leaf 2: mask 0111, depth 2."
+        },
+        {
+          "active": [
+            2,
+            0
+          ],
+          "vars": {
+            "path": "1 -> 0 -> 2 -> 0",
+            "mask": "0111",
             "depth": 3
           },
-          "msg": "Return to center 0 and visit leaf 2: mask becomes 0111. Depth = 3."
+          "msg": "Step back to 0. (0, 0111) is a new state, so revisiting a node is allowed. Depth 3."
         },
         {
           "active": [
@@ -3329,11 +3565,11 @@ const SUPER_HARD_DATA = [
             3
           ],
           "vars": {
-            "mask": "1111 (15)",
-            "node": 3,
+            "path": "1 -> 0 -> 2 -> 0 -> 3",
+            "mask": "1111",
             "depth": 4
           },
-          "msg": "Return to center 0 and visit leaf 3: mask = 1111 (all nodes visited!). Shortest length = 4."
+          "msg": "Visit leaf 3: mask 1111, every node visited. Return 4. (Starting at the centre would need 5.) Complete!"
         }
       ]
     }
@@ -3761,44 +3997,75 @@ const SUPER_HARD_DATA = [
         {
           "active": [
             0,
+            1,
             2
           ],
           "vars": {
-            "boundaryCells": 14,
-            "heapMin": "h=1 at (0,0)"
+            "border": 14,
+            "interior": "(1,1)=2 (1,2)=1 (1,3)=3 (1,4)=2"
           },
-          "msg": "Push all perimeter cells into min-heap. Mark visited."
+          "msg": "Push all 14 border cells into a min-heap and mark them visited. Water level max_h starts at 0."
+        },
+        {
+          "active": [
+            0,
+            2
+          ],
+          "vars": {
+            "popped": "h=1 and h=2 border cells",
+            "max_h": 2,
+            "water": 0
+          },
+          "msg": "The lowest border cells pop first. (0,3) reaches (1,3) with height 3, which is above the level, so no water. Level rises to 2."
+        },
+        {
+          "active": [
+            0,
+            1
+          ],
+          "vars": {
+            "pop": "(0,2) h=3",
+            "max_h": 3,
+            "visit": "(1,2) h=1",
+            "water": "3 - 1 = 2"
+          },
+          "msg": "Pop (0,2): level rises to 3. Its neighbour (1,2) has height 1, so it holds 3 - 1 = 2. Total 2."
         },
         {
           "active": [
             1
           ],
           "vars": {
-            "pop": "(0,3) h=1",
-            "visit": "(1,3) h=3",
-            "max_h": 3
+            "pop": "(1,2) h=1",
+            "max_h": 3,
+            "visit": "(1,1) h=2",
+            "water": "+1 = 3"
           },
-          "msg": "Process lowest perimeter cell. Expand to interior neighbors."
+          "msg": "(1,2) is now the lowest in the heap. The level stays 3. Neighbour (1,1) has height 2: +1. Total 3."
         },
         {
           "active": [
+            0,
             1
           ],
           "vars": {
-            "pop": "(1,1) h=2",
-            "neighbor": "(1,2) h=1",
-            "water": "2 - 1 = 1"
+            "pop": "(0,4) h=3",
+            "max_h": 3,
+            "visit": "(1,4) h=2",
+            "water": "+1 = 4"
           },
-          "msg": "At (1,2) height is 1, lower than boundary rim max_h 2. Traps 1 unit of water!"
+          "msg": "Pop (0,4): neighbour (1,4) has height 2: +1. Total 4."
         },
         {
           "active": [
-            1
+            0,
+            1,
+            2
           ],
           "vars": {
             "totalTrappedWater": 4
           },
-          "msg": "All interior cells processed. Total 2D trapped water = 4. Complete!"
+          "msg": "The remaining pops find no unvisited cells. Total trapped water = 4. Complete!"
         }
       ]
     }
@@ -3976,15 +4243,29 @@ const SUPER_HARD_DATA = [
         },
         {
           "active": [
-            0
+            1
           ],
           "vars": {
             "req": 3,
             "time": 4,
-            "assign": "Server 1 (freed at 4!)",
+            "assign": "Server 1 (free until 7)",
             "counts": "[1, 2, 1]"
           },
-          "msg": "Req 3 (t=4): Server 1 finishes just in time and handles request 3! count[1]=2."
+          "msg": "Req 3 (t=4): its preferred server 3 % 3 = 0 is busy until 6. Next is server 1, free since t=4, so it takes the request. count[1] = 2."
+        },
+        {
+          "active": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "req": 4,
+            "time": 5,
+            "assign": "dropped",
+            "counts": "[1, 2, 1]"
+          },
+          "msg": "Req 4 (t=5): servers 1 (until 7), 2 (until 6) and 0 (until 6) are all busy. The request is dropped."
         },
         {
           "active": [
@@ -3994,7 +4275,7 @@ const SUPER_HARD_DATA = [
             "mostBusy": "[1]",
             "maxHandled": 2
           },
-          "msg": "Server 1 handled 2 requests, the most among all servers. Output: [1]."
+          "msg": "Server 1 handled 2 requests, more than any other. Output: [1]. Complete!"
         }
       ]
     }
@@ -5608,11 +5889,11 @@ const SUPER_HARD_DATA = [
           ],
           "vars": {
             "course": "[200, 1300]",
-            "swap": "Swap 1000 for 200!",
-            "time": 300,
-            "taken": 2
+            "time": 1300,
+            "heap": "[1000, 200, 100]",
+            "taken": 3
           },
-          "msg": "1100 + 200 = 1300 <= 1300. Take [200, 1300]! Time is 1300. Courses = 3."
+          "msg": "1100 + 200 = 1300 <= 1300: take [200, 1300]. Time = 1300. Courses = 3."
         },
         {
           "active": [
@@ -5620,10 +5901,22 @@ const SUPER_HARD_DATA = [
           ],
           "vars": {
             "course": "[2000, 3200]",
-            "time": 3300,
+            "time": "3300 -> 1300",
+            "dropped": 2000,
             "taken": 3
           },
-          "msg": "Overall optimal schedule achieves 3 courses. Complete!"
+          "msg": "1300 + 2000 = 3300 > 3200. Take it, then drop the longest course in the heap (2000 itself). Time back to 1300."
+        },
+        {
+          "active": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "maxCourses": 3
+          },
+          "msg": "At most 3 courses can be taken. Complete!"
         }
       ]
     }
@@ -5707,10 +6000,11 @@ const SUPER_HARD_DATA = [
             1
           ],
           "vars": {
-            "step": "board(1,0)='e'",
+            "step": "board(1,3)='e'",
+            "path": "(1,3) -> (1,2) -> (1,1)",
             "found": "'eat'"
           },
-          "msg": "Path: (1,0)'e' -> (1,2)'a' -> (1,1)'t'. Found 'eat'!"
+          "msg": "Path: (1,3)'e' -> (1,2)'a' -> (1,1)'t'. Found 'eat'!"
         },
         {
           "active": [
@@ -5720,7 +6014,7 @@ const SUPER_HARD_DATA = [
           "vars": {
             "results": "['oath', 'eat']"
           },
-          "msg": "Search complete. Output: ['oath', 'eat']."
+          "msg": "'pea' has no start (no 'p' on the board) and 'rain' dies at 'r' (2,3), which has no neighbouring 'a'. Output: ['oath', 'eat']."
         }
       ]
     }
@@ -6050,9 +6344,9 @@ const SUPER_HARD_DATA = [
       "type": "bfs",
       "inputDisplay": "n = 8, m = 2, group = [-1,-1,1,0,0,1,0,-1], beforeItems = [[],[6],[5],[6],[3,6],[],[],[]]",
       "array": [
-        "Group 0",
-        "Group 1",
-        "Lone Groups: 2, 3, 4"
+        "Group 0: {3, 4, 6}",
+        "Group 1: {2, 5}",
+        "New groups 2, 3, 4: items 0, 1, 7"
       ],
       "steps": [
         {
@@ -6072,19 +6366,22 @@ const SUPER_HARD_DATA = [
           ],
           "vars": {
             "step": "Group Topo Sort",
-            "groupOrder": "[3, 2, 0, 1, 4]"
+            "edge": "group 0 -> group 3 (item 6 before item 1)",
+            "groupOrder": "[0, 1, 2, 4, 3]"
           },
-          "msg": "Topological sort on groups: no cycles detected. Group order determined."
+          "msg": "The only cross-group dependency is item 6 (group 0) before item 1 (group 3). Kahn on groups gives [0, 1, 2, 4, 3]."
         },
         {
           "active": [
+            0,
             1
           ],
           "vars": {
             "step": "Item Topo Sort",
-            "itemOrder": "[6, 3, 4, 5, 2, 0, 7, 1]"
+            "group0": "[6, 3, 4]",
+            "group1": "[5, 2]"
           },
-          "msg": "Topological sort on individual items: dependencies [6 before 3, 3 before 4] respected."
+          "msg": "Inside each group, sort items: group 0 gives 6 -> 3 -> 4, group 1 gives 5 -> 2."
         },
         {
           "active": [
@@ -6857,8 +7154,11 @@ const SUPER_HARD_DATA = [
       "type": "array_pointers",
       "inputDisplay": "s = 'adceb', p = '*a*b'",
       "array": [
-        "s: adceb",
-        "p: *a*b"
+        "a",
+        "d",
+        "c",
+        "e",
+        "b"
       ],
       "steps": [
         {
@@ -6866,46 +7166,74 @@ const SUPER_HARD_DATA = [
             0
           ],
           "vars": {
+            "si": 0,
+            "pi": 0,
             "p[0]": "'*'",
             "star": 0,
             "match": 0
           },
-          "msg": "p[0] is '*': record star=0, match=0. Advance pi to 1."
+          "msg": "p[0] is '*': remember star=0 and match=0, then try matching it with nothing. pi = 1."
         },
         {
           "active": [
             0
           ],
           "vars": {
+            "si": 0,
+            "pi": 1,
             "s[0]": "'a'",
             "p[1]": "'a'"
           },
-          "msg": "s[0] matches p[1] ('a' == 'a'). Advance both pointers."
+          "msg": "s[0] == p[1] ('a'): advance both. si = 1, pi = 2."
         },
         {
           "active": [
             1
           ],
           "vars": {
+            "si": 1,
+            "pi": 2,
             "p[2]": "'*'",
             "star": 2,
             "match": 1
           },
-          "msg": "p[2] is second '*': update star=2, match=1. Advance pi to 3."
+          "msg": "p[2] is the second '*': star=2, match=1. pi = 3."
         },
         {
           "active": [
-            1,
+            1
+          ],
+          "vars": {
+            "si": 1,
+            "pi": 3,
+            "s[1]": "'d'",
+            "p[3]": "'b'",
+            "match": 2
+          },
+          "msg": "'d' != 'b': fall back to the last '*', which absorbs 'd'. match = 2, si = 2, pi = 3."
+        },
+        {
+          "active": [
             2,
-            3,
+            3
+          ],
+          "vars": {
+            "si": 4,
+            "pi": 3,
+            "absorbed": "'dce'"
+          },
+          "msg": "'c' and 'e' also fail against 'b', so the '*' absorbs them too. si = 4."
+        },
+        {
+          "active": [
             4
           ],
           "vars": {
-            "consumed": "'dce'",
-            "p[3]": "'b'",
-            "s[4]": "'b'"
+            "si": 5,
+            "pi": 4,
+            "result": true
           },
-          "msg": "'*' matches 'dce'. Final characters s[4]='b' and p[3]='b' match! Return True."
+          "msg": "s[4] == p[3] ('b'): advance both. s is used up and pi == len(p). Return True. Complete!"
         }
       ]
     }
@@ -7140,10 +7468,20 @@ const SUPER_HARD_DATA = [
             0
           ],
           "vars": {
-            "findEmpty": "(0, 2)",
-            "tried": "'1','2','4' (valid)"
+            "cell": "(0, 2)",
+            "candidates": "'1', '2', '4'"
           },
-          "msg": "Find empty cell at (0, 2). Check row 0, col 2, and top-left 3x3 box."
+          "msg": "First empty cell is (0, 2). Row 0 has 5, 3, 7, column 2 has 8, and the box has 5, 3, 6, 9, 8. Valid now: '1', '2', '4'."
+        },
+        {
+          "active": [
+            0
+          ],
+          "vars": {
+            "try": "'1' then '2'",
+            "outcome": "dead end, undo"
+          },
+          "msg": "Try '1' and recurse. A later cell runs out of digits, so the search returns and resets (0, 2). '2' fails the same way."
         },
         {
           "active": [
@@ -7152,17 +7490,18 @@ const SUPER_HARD_DATA = [
           "vars": {
             "assign": "board(0,2) = '4'"
           },
-          "msg": "Place '4' at (0, 2). Valid constraints satisfied."
+          "msg": "'4' at (0, 2) leads to a full solution."
         },
         {
           "active": [
-            1
+            0
           ],
           "vars": {
-            "nextEmpty": "(1, 1)",
-            "assign": "'7'"
+            "nextEmpty": "(0, 3)",
+            "assign": "'6'",
+            "row0": "5 3 4 6 7 8 9 1 2"
           },
-          "msg": "Advance to next empty cell (1, 1). Place '7'."
+          "msg": "Cells are filled in row order, so (0, 3) comes next and ends up as 6."
         },
         {
           "active": [
@@ -7173,7 +7512,7 @@ const SUPER_HARD_DATA = [
           "vars": {
             "solved": true
           },
-          "msg": "Backtracking successfully completes all empty cells. Valid Sudoku solved!"
+          "msg": "Every empty cell is filled. Sudoku solved. Complete!"
         }
       ]
     }
@@ -7216,9 +7555,9 @@ const SUPER_HARD_DATA = [
       "type": "custom",
       "inputDisplay": "words = ['dog','cat','dad','good'], letters = ['a','a','c','d','d','d','g','o','o']",
       "array": [
-        "'dog' (score 5)",
-        "'cat' (score 9)",
-        "'dad' (score 16)",
+        "'dog' (score 10)",
+        "'cat' (score 10)",
+        "'dad' (score 11)",
         "'good' (score 12)"
       ],
       "steps": [
@@ -7229,9 +7568,9 @@ const SUPER_HARD_DATA = [
           "vars": {
             "subset": "['dad']",
             "needed": "d:2, a:1",
-            "score": 16
+            "score": "5 + 1 + 5 = 11"
           },
-          "msg": "Take 'dad': requires d:2, a:1. Score = 16. Available letters sufficient."
+          "msg": "Scores: a=1, c=9, d=5, g=3, o=2. 'dad' needs d:2, a:1 and scores 11."
         },
         {
           "active": [
@@ -7240,9 +7579,9 @@ const SUPER_HARD_DATA = [
           "vars": {
             "subset": "['good']",
             "needed": "g:1, o:2, d:1",
-            "score": 12
+            "score": "3 + 2 + 2 + 5 = 12"
           },
-          "msg": "Take 'good': requires g:1, o:2, d:1. Score = 12."
+          "msg": "'good' needs g:1, o:2, d:1 and scores 12."
         },
         {
           "active": [
@@ -7251,9 +7590,20 @@ const SUPER_HARD_DATA = [
           ],
           "vars": {
             "subset": "['dad', 'good']",
-            "combinedScore": 28
+            "needed": "d:3, a:1, g:1, o:2",
+            "score": 23
           },
-          "msg": "Combine 'dad' + 'good': requires d:3, a:1, g:1, o:2. All in letters pool! Score = 28."
+          "msg": "'dad' + 'good' needs d:3, a:1, g:1, o:2. All fit in the letters. Score = 23."
+        },
+        {
+          "active": [
+            0,
+            1
+          ],
+          "vars": {
+            "rejected": "'cat' (no 't'), 'dog' + 'good' (one 'g')"
+          },
+          "msg": "'cat' needs a 't' that isn't in letters. 'dog' and 'good' both need the only 'g'. 'dog' + 'dad' scores just 21."
         },
         {
           "active": [
@@ -7263,7 +7613,7 @@ const SUPER_HARD_DATA = [
           "vars": {
             "maxScore": 23
           },
-          "msg": "Optimal combination achieves max score = 23. Complete!"
+          "msg": "Best total = 23. Complete!"
         }
       ]
     }
