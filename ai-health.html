@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061316">
+  <title>AI API health — Simran Bansal Playground</title>
+  <meta name="description" content="Live health of the free public AI APIs behind the Playground's AI hints: status, request limits, response times and failures.">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23538e97' stroke-width='2'><path d='M4 17l6-6-6-6M12 19h8'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    :root {
+      --surface: rgba(8, 14, 26, 0.92);
+      --surface-2: rgba(12, 24, 34, 0.9);
+      --line: rgba(83, 142, 151, 0.28);
+      --ink: #e2e8f0;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      /* status: always shown with an icon and a label, never color alone */
+      --good: #34d399;
+      --warn: #fbbf24;
+      --crit: #fb7185;
+      --idle: #849ca0;
+      --top-h: 52px;
+    }
+    body.app { min-height: 100dvh; display: flex; flex-direction: column; -webkit-tap-highlight-color: transparent; }
+    body.app > .bg-glow-tl, body.app > .bg-glow-br, body.app > .bg-grid-faint { pointer-events: none; }
+    :focus-visible { outline: 2px solid var(--accent-300); outline-offset: 2px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+      min-height: var(--top-h); padding: max(6px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
+      background: rgba(6, 19, 22, 0.82); border-bottom: 1px solid rgba(41, 76, 82, 0.4); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .back { display: inline-flex; align-items: center; gap: 2px; padding: 6px 10px; border-radius: 10px; color: var(--accent-200); font-weight: 600; font-size: 14px; border: 1px solid var(--line); background: var(--pill-bg); white-space: nowrap; text-decoration: none; }
+    .back:hover { border-color: var(--primary); }
+    .topbar h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: #fff; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 700; font-size: 13px; padding: 8px 13px; border-radius: 11px; cursor: pointer; white-space: nowrap; border: 1px solid var(--line); background: rgba(41, 76, 82, 0.35); color: var(--ink); }
+    .btn:hover { border-color: var(--primary); color: #fff; }
+    .btn:disabled { cursor: progress; opacity: .6; }
+    .btn.main { background: var(--accent-100); color: #061316; border-color: transparent; box-shadow: var(--btn-glow); }
+    .btn.main:hover { box-shadow: var(--btn-glow-hover); }
+    .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+
+    main { flex: 1 1 auto; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 18px; padding: 26px max(16px, calc((100vw - 1100px) / 2)) 40px; }
+    .hero h2 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; letter-spacing: -0.035em; color: #fff; line-height: 1.1; }
+    .grad { background: linear-gradient(110deg, #fff 10%, var(--accent-200) 45%, var(--primary) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { color: var(--text-muted); max-width: 720px; margin-top: 8px; font-size: 14.5px; line-height: 1.6; }
+    .hero p b { color: var(--ink); }
+    .kicker { font-family: var(--mono); font-size: 11px; color: var(--accent-300); letter-spacing: .08em; text-transform: uppercase; }
+
+    /* KPI tiles */
+    .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .tile { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--card-border); background: var(--surface); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .tile .v { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .tile .v small { font-size: 15px; color: var(--text-muted); font-weight: 600; margin-left: 2px; }
+    .tile .s { font-size: 12.5px; color: var(--text-muted); }
+
+    .panel { border-radius: 18px; border: 1px solid var(--card-border); background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .panel-head h3 { font-size: 15px; font-weight: 800; color: #fff; flex: 1 1 auto; }
+    .panel-head .note { font-size: 12px; color: var(--text-muted); }
+
+    /* provider table */
+    .scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 860px; }
+    th { text-align: left; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--accent-300); padding: 6px 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 11px 10px; border-bottom: 1px solid rgba(83, 142, 151, 0.14); vertical-align: top; color: var(--ink); }
+    tr:last-child td { border-bottom: 0; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.num .sub { white-space: nowrap; }
+    td.num .hist { justify-content: flex-end; }
+    .rank { font-family: var(--mono); color: var(--text-muted); }
+    .pname { font-weight: 700; color: #fff; }
+    .pname a { color: inherit; text-decoration: none; }
+    .pname a:hover { color: var(--accent-200); }
+    .sub { display: block; font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; word-break: break-all; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; border: 1px solid; }
+    .badge.ready { color: var(--good); border-color: rgba(52, 211, 153, .4); background: rgba(52, 211, 153, .1); }
+    .badge.limit { color: var(--warn); border-color: rgba(251, 191, 36, .4); background: rgba(251, 191, 36, .1); }
+    .badge.cooldown { color: var(--crit); border-color: rgba(251, 113, 133, .45); background: rgba(251, 113, 133, .1); }
+    .badge.idle { color: var(--idle); border-color: rgba(132, 156, 160, .35); background: rgba(132, 156, 160, .08); }
+    .why { display: block; font-size: 11.5px; color: var(--text-muted); margin-top: 4px; max-width: 220px; }
+
+    /* quota meters: one hue (teal), filled share of the limit */
+    .meters { display: flex; flex-direction: column; gap: 6px; min-width: 170px; }
+    .meter { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 11.5px; color: var(--text-muted); }
+    .meter .bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: rgba(83, 142, 151, 0.16); overflow: hidden; }
+    .meter .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent-400); min-width: 0; }
+    .meter.full .bar i { background: var(--warn); }
+    .meter b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .meter .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 10.5px; }
+
+    .probe { font-size: 12.5px; white-space: nowrap; }
+    .probe.ok { color: var(--good); }
+    .probe.bad { color: var(--crit); white-space: normal; }
+    .probe small { color: var(--text-muted); display: block; font-size: 11px; }
+
+    /* recent calls strip: one cell per call, newest on the right */
+    .hist { display: flex; gap: 2px; align-items: flex-end; height: 22px; margin-top: 6px; }
+    .hist i { width: 5px; border-radius: 2px; background: var(--accent-400); }
+    .hist i.f { background: var(--crit); height: 22px !important; }
+    .muted { color: var(--text-muted); }
+    .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .msg { font-size: 12px; margin-top: 6px; }
+    .msg.ok { color: var(--good); }
+    .msg.bad { color: var(--crit); }
+
+    /* latency bars: single series, one hue, value labels in text ink */
+    .bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px 12px; align-items: center; font-size: 13px; }
+    .bars .n { color: var(--ink); white-space: nowrap; }
+    .bars .track { height: 14px; border-radius: 0 4px 4px 0; background: rgba(83, 142, 151, 0.1); position: relative; }
+    .bars .track i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; background: var(--accent-500); transition: width .4s ease; }
+    .bars .track:hover i { background: var(--accent-300); }
+    .bars .val { font-family: var(--mono); font-size: 12px; color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .tip { position: fixed; z-index: 50; pointer-events: none; padding: 6px 9px; border-radius: 8px; background: #0e1d24; border: 1px solid var(--primary); color: var(--ink); font-size: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.45); white-space: nowrap; }
+    .tip[hidden] { display: none; }
+
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+    .rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-muted); font-size: 13.5px; line-height: 1.5; }
+    .rules b { color: var(--ink); }
+    .site-foot { position: relative; z-index: 1; border-top: 1px solid rgba(41, 76, 82, 0.4); background: rgba(6, 19, 22, 0.6); }
+    .site-foot .in { padding: 16px max(16px, calc((100vw - 1100px) / 2)) max(16px, env(safe-area-inset-bottom)); font-size: 12.5px; color: var(--text-muted); }
+
+    @media (max-width: 860px) {
+      .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .topbar { gap: 6px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+      .back .lbl, .btn .lbl { display: none; }
+      main { padding: 18px 12px 32px; gap: 14px; }
+      .tile .v { font-size: 23px; }
+      .panel { padding: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .bars .track i { transition: none; } }
+  </style>
+</head>
+
+<body class="app">
+  <div class="page-load" aria-hidden="true"></div>
+  <div class="page-load-note" role="status">Slow connection · still loading…</div>
+  <script>addEventListener('load', function () { document.documentElement.classList.add('loaded'); });</script>
+  <div class="bg-glow-tl" aria-hidden="true"></div>
+  <div class="bg-glow-br" aria-hidden="true"></div>
+  <div class="bg-grid-faint" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back" href="./index.html" aria-label="Back to Playground">←<span class="lbl"> Playground</span></a>
+    <h1>AI API health</h1>
+    <button class="btn main" type="button" id="checkAll">↻<span class="lbl"> Check all</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="kicker">Public AI APIs · beta</span>
+      <h2>Free AI, <span class="grad">no key needed.</span></h2>
+      <p>The <b>✨ AI hint</b> buttons in the DSA code lab and the System Lab sandbox use these free public APIs. None needs an account or a key.
+        They are tried <b>top to bottom</b>, a failed API is <b>skipped for 30 minutes</b>, and each one gets <b>no more requests than its limit</b>.</p>
+    </section>
+
+    <section class="tiles" aria-label="Summary" id="tiles"></section>
+
+    <section class="panel" aria-labelledby="provH">
+      <div class="panel-head">
+        <h3 id="provH">Providers, in the order they're tried</h3>
+        <span class="note" id="updated"></span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Provider</th>
+              <th scope="col">Status</th>
+              <th scope="col">Reachable</th>
+              <th scope="col">Requests used / limit</th>
+              <th scope="col" class="num">Success</th>
+              <th scope="col" class="num">Avg reply</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="panel" aria-labelledby="latH">
+        <div class="panel-head">
+          <h3 id="latH">Reachability check, response time</h3>
+          <span class="note">model list request · lower is better</span>
+        </div>
+        <div class="bars" id="bars" role="list"></div>
+      </div>
+      <div class="panel" aria-labelledby="rulesH">
+        <div class="panel-head"><h3 id="rulesH">How the AI hints pick an API</h3></div>
+        <ol class="rules">
+          <li>Try the <b>first provider</b> in the table, then each of its models.</li>
+          <li>If it's <b>at its request limit</b>, move on without calling it.</li>
+          <li>If a call <b>fails</b> (error, timeout, empty reply), skip that provider for <b>30 minutes</b>. A bad model name only skips that model.</li>
+          <li>Keep going down the list until one answers.</li>
+          <li>Limits and stats are counted <b>in this browser</b>. The providers count per IP address, so other apps on your network share the same limit.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="in">Requests go straight from your browser to each provider. Nothing passes through this site. Free public APIs may log prompts, so hints never include personal data.</div>
+  </footer>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <script src="js/ai.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var AI = window.PlaygroundAI;
+      var $ = function (id) { return document.getElementById(id); };
+      var esc = AI.esc;
+      var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+      var busy = {};
+      var notes = {};
+
+      var STATE = {
+        ready: { icon: '✅', label: 'Ready' },
+        limit: { icon: '🚦', label: 'At limit' },
+        cooldown: { icon: '⏳', label: 'Cooling down' },
+      };
+
+      function meterHtml(label, u) {
+        var pct = Math.min(100, Math.round(u.used / u.max * 100));
+        return '<div class="meter' + (u.used >= u.max ? ' full' : '') + '"><span class="lbl">' + esc(label) + '</span><span><b>' + u.used + '</b> / ' + u.max + ' per ' + AI.fmtPer(u.per) + '</span>'
+          + '<span class="bar" role="img" aria-label="' + u.used + ' of ' + u.max + ' requests used this ' + AI.fmtPer(u.per) + '"><i style="width:' + pct + '%"></i></span></div>';
+      }
+
+      function row(p) {
+        var st = STATE[p.state];
+        var s = p.stats, total = s.ok + s.fail;
+        var badge = '<span class="badge ' + p.state + '"><span aria-hidden="true">' + st.icon + '</span>' + st.label + '</span>';
+        if (p.state !== 'ready') badge += '<span class="why">' + (p.until ? 'for ' + AI.fmtWait(p.until - Date.now()) + ' · ' : '') + esc(p.reason || '') + '</span>';
+        var pr = p.probe;
+        var probe = !pr ? '<span class="probe muted">Not checked</span>'
+          : pr.ok ? '<span class="probe ok">✅ ' + pr.ms + ' ms<small>' + plural(pr.models, 'model') + ' · ' + pr.has.length + '/' + p.models.length + ' of ours listed</small></span>'
+          : '<span class="probe bad">❌ ' + esc(pr.error) + '<small>' + pr.ms + ' ms</small></span>';
+        // one meter set per bucket: per provider, or per model
+        var meters = p.scope === 'model'
+          ? p.models.map(function (m) { return p.limits.map(function (_, i) { return meterHtml(m.id, m.usage[i]); }).join(''); }).join('')
+          : p.limits.map(function (_, i) { return meterHtml(i === 0 ? 'all models' : '', p.models[0].usage[i]); }).join('');
+        var hist = s.hist && s.hist.length ? '<div class="hist" aria-label="Last ' + s.hist.length + ' calls, newest on the right">' + s.hist.map(function (c) {
+          var hgt = Math.max(4, Math.min(22, Math.round(c.ms / 400)));
+          return '<i class="' + (c.ok ? '' : 'f') + '" style="height:' + hgt + 'px" title="' + (c.ok ? 'OK' : 'Failed') + ' · ' + esc(c.m) + ' · ' + (c.ms / 1000).toFixed(1) + 's · ' + new Date(c.t).toLocaleTimeString() + '"></i>';
+        }).join('') + '</div>' : '';
+        var success = total ? '<b>' + Math.round(s.ok / total * 100) + '%</b><span class="sub">' + s.ok + ' ok · ' + s.fail + ' failed</span>' : '<span class="muted">No calls yet</span>';
+        var note = notes[p.id] ? '<div class="msg ' + notes[p.id].cls + '">' + notes[p.id].html + '</div>' : '';
+        return '<tr>'
+          + '<td class="rank">' + p.rank + '</td>'
+          + '<td><span class="pname"><a href="' + esc(p.site) + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a></span><span class="sub">' + esc(p.models.map(function (m) { return m.id; }).join(', ')) + '</span>'
+          + (s.lastError && p.state === 'ready' ? '<span class="why">Last error: ' + esc(s.lastError) + '</span>' : '') + '</td>'
+          + '<td>' + badge + '</td>'
+          + '<td>' + probe + '</td>'
+          + '<td><div class="meters">' + meters + '</div></td>'
+          + '<td class="num">' + success + hist + '</td>'
+          + '<td class="num">' + (p.avgMs != null ? (p.avgMs / 1000).toFixed(1) + 's' : '<span class="muted">–</span>') + '</td>'
+          + '<td><div class="acts">'
+          + '<button class="btn sm" type="button" data-test="' + p.id + '"' + (busy[p.id] || p.state !== 'ready' ? ' disabled' : '') + ' title="Send one tiny chat request to this provider">' + (busy[p.id] === 'test' ? 'Testing…' : '💬 Test chat') + '</button>'
+          + (p.state === 'cooldown' ? '<button class="btn sm" type="button" data-clear="' + p.id + '" title="Let the AI hints try this provider again now">Retry now</button>' : '')
+          + '</div>' + note + '</td>'
+          + '</tr>';
+      }
+
+      function tiles(list) {
+        var ready = list.filter(function (p) { return p.state === 'ready'; }).length;
+        var ok = 0, fail = 0, ms = 0, n24 = 0;
+        list.forEach(function (p) { ok += p.stats.ok; fail += p.stats.fail; ms += p.stats.ms; n24 += p.calls24h; });
+        var reach = list.filter(function (p) { return p.probe && p.probe.ok; }).length;
+        var checked = list.filter(function (p) { return p.probe; }).length;
+        var t = [
+          { v: ready + '<small>/ ' + list.length + '</small>', s: 'APIs ready to answer now' },
+          { v: checked ? reach + '<small>/ ' + checked + '</small>' : '–', s: 'reachable on the last check' },
+          { v: ok + fail ? Math.round(ok / (ok + fail) * 100) + '<small>%</small>' : '–', s: plural(ok + fail, 'AI call') + ' from this browser' },
+          { v: ok ? (ms / ok / 1000).toFixed(1) + '<small>s</small>' : '–', s: 'average reply time · ' + plural(n24, 'call') + ' in 24 h' },
+        ];
+        $('tiles').innerHTML = t.map(function (x) { return '<div class="tile"><span class="v">' + x.v + '</span><span class="s">' + x.s + '</span></div>'; }).join('');
+      }
+
+      function bars(list) {
+        var data = list.filter(function (p) { return p.probe && p.probe.ok; });
+        if (!data.length) { $('bars').innerHTML = '<p class="muted" style="grid-column:1/-1">No successful checks yet. Press <b>Check all</b>.</p>'; return; }
+        var max = Math.max.apply(null, data.map(function (p) { return p.probe.ms; }));
+        $('bars').innerHTML = data.map(function (p) {
+          return '<span class="n" role="listitem">' + esc(p.name) + '</span><span class="track" data-tip="' + esc(p.name) + ' · ' + p.probe.ms + ' ms · checked ' + new Date(p.probe.t).toLocaleTimeString() + '"><i style="width:' + Math.max(2, p.probe.ms / max * 100) + '%"></i></span><span class="val">' + p.probe.ms + ' ms</span>';
+        }).join('');
+      }
+
+      function render() {
+        var list = AI.status();
+        tiles(list);
+        $('rows').innerHTML = list.map(row).join('');
+        bars(list);
+        var times = list.map(function (p) { return p.probe && p.probe.t; }).filter(Boolean);
+        $('updated').textContent = times.length ? 'Last checked ' + new Date(Math.max.apply(null, times)).toLocaleTimeString() : '';
+      }
+
+      function checkAll() {
+        var btn = $('checkAll');
+        btn.disabled = true;
+        Promise.all(AI.PROVIDERS.map(function (p) { return AI.probe(p.id).then(render); })).then(function () { btn.disabled = false; render(); });
+      }
+
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-test]');
+        if (t) {
+          var id = t.getAttribute('data-test');
+          busy[id] = 'test';
+          delete notes[id];
+          render();
+          AI.ask({ only: id, prompt: 'Reply with just the word OK.', maxTokens: 300 }).then(function (r) {
+            notes[id] = { cls: 'ok', html: '✅ Replied in ' + (r.ms / 1000).toFixed(1) + 's · ' + esc(r.model) };
+          }, function (err) {
+            var last = (err.tried || []).slice(-1)[0];
+            notes[id] = { cls: 'bad', html: '❌ ' + esc(last && last.why || err.message) };
+          }).then(function () { delete busy[id]; render(); });
+          return;
+        }
+        var c = e.target.closest('[data-clear]');
+        if (c) { AI.clearCooldown(c.getAttribute('data-clear')); render(); }
+      });
+
+      // hover tooltip for the latency bars
+      var tip = $('tip');
+      document.addEventListener('pointermove', function (e) {
+        var tr = e.target.closest && e.target.closest('[data-tip]');
+        if (!tr) { tip.hidden = true; return; }
+        tip.textContent = tr.getAttribute('data-tip');
+        tip.hidden = false;
+        tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px';
+        tip.style.top = (e.clientY - 34) + 'px';
+      });
+
+      $('checkAll').addEventListener('click', checkAll);
+      addEventListener('storage', function (e) { if (e.key === AI.KEY) render(); });
+      // Countdowns and meters move with time; skip a redraw while a button in the table has focus.
+      setInterval(function () { if (!document.activeElement || !document.activeElement.closest('#rows')) render(); }, 5000);
+      render();
+      checkAll();
+    })();
+  </script>
+  <script src="js/refresh.js"></script>
+</body>
+
+</html>

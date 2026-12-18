@@ -26,6 +26,9 @@
       };
       const spec = { scenario: scenario(), slo: null, rules: [] };
       const trafficBtn = h('button', { class: 'btn small', type: 'button', title: 'Traffic & chaos' }, '⚙️', h('span', { class: 'lbl' }, ' Traffic'));
+      const aiBtn = h('button', { class: 'btn small ai-btn', type: 'button', title: 'Ask a free AI to review this design (beta)' }, '✨', h('span', { class: 'lbl' }, ' AI hint'), h('span', { class: 'beta' }, 'beta'));
+      let design = st.design && st.design.nodes ? st.design : START;
+      let lastRun = null;
       const studio = Lab.studio(main, {
         mode: 'sandbox',
         spec,
@@ -34,13 +37,14 @@
         resetTo: START,
         intro: 'Free build. Every component is unlocked. Set your own traffic and chaos under <b>⚙️ Traffic</b>.',
         hints: ['Try the same traffic with and without a cache, and compare the cost.', 'Push app instances to ~90% busy and watch p99 hockey-stick.', 'Turn on chaos and remove redundancy one piece at a time.'],
-        extraActions: [trafficBtn],
+        extraActions: [trafficBtn, aiBtn],
         scenario,
-        onChange: (d) => { st.design = d; save(st); },
+        onChange: (d) => { st.design = d; design = d; lastRun = null; save(st); },
         onResult: (ev, result, design) => {
           const sum = result.summary;
           (sum.err > 0.001 ? Lab.sfx.lose : Lab.sfx.win)();
           const adv = Lab.evaluate(design, result, { slo: {}, rules: [] }).advice;
+          lastRun = { sum, adv };
           const row = (k, v) => h('li', { class: 'ok' }, h('span', { class: 'cl' }, k), h('b', null, v));
           Lab.sheet('📊 Sandbox run', h('div', { class: 'result' },
             h('ul', { class: 'checks' }, row('p50 latency', Lab.ms(sum.p50)), row('p99 latency', Lab.ms(sum.p99)), row('Error rate', Lab.pct(sum.err)),
@@ -51,6 +55,46 @@
               h('figure', null, h('figcaption', null, 'errors per second'), Lab.spark(result.ticks.map((t) => t.err), { cls: 'err' }))),
             adv.length ? h('div', { class: 'advice' }, h('b', null, 'Observations'), h('ul', null, ...adv.slice(0, 5).map((a) => h('li', { html: a })))) : h('p', { class: 'muted' }, 'Nothing overloaded. Try more traffic or some chaos.')), { cls: 'result-sheet' });
         },
+      });
+
+      aiBtn.addEventListener('click', async () => {
+        const AI = global.PlaygroundAI;
+        if (!AI) { Lab.toast('AI hints could not load. Try a hard refresh.', 'bad'); return; }
+        const comp = (t) => (Lab.COMP[t] ? Lab.COMP[t].name : t);
+        const names = {};
+        design.nodes.forEach((n) => { names[n.id] = `${comp(n.type)} (${n.id})`; });
+        const nodes = design.nodes.map((n) => `- ${names[n.id]}${n.cfg && Object.keys(n.cfg).length ? ' ' + JSON.stringify(n.cfg) : ''}`).join('\n');
+        const wires = (design.wires || []).map(([a, b]) => `- ${names[a] || a} → ${names[b] || b}`).join('\n') || '- (none)';
+        const chaos = Object.keys(traffic.chaos).filter((k) => traffic.chaos[k]);
+        let run = 'Not run yet.';
+        if (lastRun) {
+          const s = lastRun.sum;
+          run = `p50 ${Lab.ms(s.p50)}, p99 ${Lab.ms(s.p99)}, errors ${Lab.pct(s.err)}, availability ${Lab.nines(s.availability)}, cost ${Lab.money(s.cost)}/month, `
+            + `single points of failure: ${s.spof.length ? s.spof.join(', ') : 'none'}.`
+            + (lastRun.adv.length ? '\nSimulator notes: ' + lastRun.adv.slice(0, 4).map((a) => a.replace(/<[^>]+>/g, '')).join(' | ') : '');
+        }
+        const prompt = `My system design (components with their settings):\n${nodes}\n\nConnections:\n${wires}\n\n`
+          + `Traffic: ${Lab.num(traffic.rps)} requests/s, ${Math.round(traffic.read * 100)}% reads, hot-key skew ${traffic.skew}×, ${traffic.profile} profile. `
+          + `Chaos: ${chaos.length ? chaos.join(', ') : 'off'}.\n\nLast simulation: ${run}\n\nWhat should I change next?`;
+        const system = 'You are a senior system design coach reviewing a design built in a simulator. The available components are: '
+          + Object.keys(Lab.COMP).map(comp).join(', ') + '. Give at most 3 short, concrete suggestions as a bullet list (under 110 words total). '
+          + 'Name the exact component and setting to change and say why (latency, errors, availability or cost). Only describe components that are in the design; '
+          + 'if the design is nearly empty, say what to add first and how to wire it. Never mention technologies or components that are not in the list above.';
+        aiBtn.disabled = true;
+        const label = aiBtn.querySelector('.lbl');
+        label.textContent = ' Asking…';
+        try {
+          const r = await AI.ask({ system, prompt, maxTokens: 700, onTry: (who) => { label.textContent = ' ' + who + '…'; } });
+          Lab.sheet('✨ AI hint <span class="beta">beta</span>', h('div', { class: 'ai-answer' },
+            h('div', { class: 'ai-body', html: AI.render(r.text) }),
+            h('p', { class: 'ai-meta', html: `Answered by <b>${AI.esc(r.provider)}</b> · ${AI.esc(r.model)} · ${(r.ms / 1000).toFixed(1)}s · ${lastRun ? 'Based on your last run.' : 'Run the design first for a sharper review.'} AI can be wrong. <a href="${AI.HEALTH_URL}" target="_blank" rel="noopener">API health ↗</a>` })));
+        } catch (err) {
+          const rows = (err.tried || []).map((t) => `<li><b>${AI.esc(t.provider)}</b> ${AI.esc(t.skipped ? (t.skipped === 'limit' ? 'at its request limit' : 'cooling down after a failure') : 'failed')}${t.why ? `: <small>${AI.esc(t.why)}</small>` : ''}</li>`).join('');
+          Lab.sheet('✨ AI hint <span class="beta">beta</span>', h('div', { class: 'ai-answer', html: `<p>No free AI API could answer right now. Try again in a few minutes.</p>${rows ? `<ul class="ai-ul">${rows}</ul>` : ''}<p class="ai-meta"><a href="${AI.HEALTH_URL}" target="_blank" rel="noopener">See API health ↗</a></p>` }));
+        } finally {
+          aiBtn.disabled = false;
+          label.textContent = ' AI hint';
+        }
       });
 
       trafficBtn.addEventListener('click', () => {
