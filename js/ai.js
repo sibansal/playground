@@ -4,7 +4,7 @@
    - Never sends more requests than a provider allows: limits are tracked in this browser,
      per provider or per model, over rolling windows.
    - Records stats for the API health page (ai-health.html).
-   window.PlaygroundAI.ask({ system, prompt, maxTokens, only }) → Promise<{ text, provider, model, ms }> */
+   window.PlaygroundAI.ask({ system, prompt, maxTokens, only, temperature, timeout, exclude }) → Promise<{ text, provider, model, key, ms }> */
 (function (global) {
   'use strict';
 
@@ -116,7 +116,7 @@
     return (r.status ? 'HTTP ' + r.status + ': ' : '') + String(m || r.body || 'no response').replace(/\s+/g, ' ').slice(0, 140);
   }
 
-  function attempt(p, model, messages, maxTokens) {
+  function attempt(p, model, messages, opts) {
     var d = read();
     var b = bucket(p, model);
     (d.calls[b] = d.calls[b] || []).push(Date.now());
@@ -124,15 +124,16 @@
     var t0 = performance.now();
     return fetchJson(p.base + '/chat/completions', {
       method: 'POST',
+      timeout: opts.timeout,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: model, messages: messages, max_tokens: maxTokens, temperature: 0.3, stream: false }),
+      body: JSON.stringify({ model: model, messages: messages, max_tokens: opts.maxTokens || 700, temperature: opts.temperature == null ? 0.3 : opts.temperature, stream: false }),
     }).then(function (r) {
       var ms = performance.now() - t0;
       var msg = r.json && r.json.choices && r.json.choices[0] && r.json.choices[0].message;
       var text = clean(msg && msg.content);
       if (r.ok && text) {
         record(p.id, model, true, ms);
-        return { ok: true, text: text, provider: p.name, providerId: p.id, model: (r.json && r.json.model) || model, ms: ms };
+        return { ok: true, text: text, provider: p.name, providerId: p.id, model: (r.json && r.json.model) || model, key: p.id + '|' + model, ms: ms };
       }
       var why = r.ok ? 'Empty reply' : errText(r);
       // A bad model id only takes that model out; anything else takes the whole provider out.
@@ -145,15 +146,16 @@
     });
   }
 
-  /* opts: { system, prompt, messages, maxTokens, only: providerId, onTry(name, model) } */
+  /* opts: { system, prompt, messages, maxTokens, temperature, timeout, only: providerId,
+     exclude: ['providerId|model'] (answered badly, try others), onTry(name, model) } */
   function ask(opts) {
     opts = opts || {};
     var messages = opts.messages || [].concat(opts.system ? [{ role: 'system', content: opts.system }] : [], [{ role: 'user', content: opts.prompt || '' }]);
-    var maxTokens = opts.maxTokens || 700;
+    var exclude = opts.exclude || [];
     var list = opts.only ? PROVIDERS.filter(function (p) { return p.id === opts.only; }) : PROVIDERS;
     var tried = [];
     var queue = [];
-    list.forEach(function (p) { p.models.forEach(function (m) { queue.push([p, m]); }); });
+    list.forEach(function (p) { p.models.forEach(function (m) { if (exclude.indexOf(p.id + '|' + m) < 0) queue.push([p, m]); }); });
 
     function next(i) {
       if (i >= queue.length) {
@@ -166,7 +168,7 @@
       var blk = blocked(read(), p, m);
       if (blk) { tried.push({ provider: p.name, model: m, skipped: blk.kind, why: blk.reason }); return next(i + 1); }
       if (opts.onTry) opts.onTry(p.name, m);
-      return attempt(p, m, messages, maxTokens).then(function (r) {
+      return attempt(p, m, messages, opts).then(function (r) {
         if (r.ok) { r.tried = tried; return r; }
         tried.push({ provider: p.name, model: m, why: r.why });
         return next(i + 1);

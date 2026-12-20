@@ -117,6 +117,7 @@
         resumeCard(up),
         h('div', { class: 'hub-actions' },
           h('a', { class: 'btn', href: '#/sandbox' }, '🧪 Sandbox'),
+          h('a', { class: 'btn ai-btn', href: '#/ai', title: 'AI-written design challenges (beta)' }, '🤖 AI Lab', h('span', { class: 'beta' }, 'beta')),
           h('span', { class: 'chip' }, '✓ ' + totalDone + ' / ' + live.length),
           h('span', { class: 'chip' }, '★ ' + totalStars + ' / ' + live.length * 3),
           h('span', { class: 'chip' }, '🃏 ' + (data.cards || []).length + ' cards')),

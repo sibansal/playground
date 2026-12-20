@@ -224,13 +224,13 @@
     }
     function tickMetrics(t, slo) {
       const bad = (ok) => (ok ? '' : ' bad');
-      metrics.replaceChildren(
+      metrics.replaceChildren(...[
         h('span', { class: 'm quiet m-time' }, h('i', null, 'Time'), h('b', null, t.t + 's')),
         h('span', { class: 'm quiet' }, h('i', null, 'Traffic'), h('b', null, Lab.num(t.rps) + '/s')),
         h('span', { class: 'm' + bad(!slo || slo.p99 == null || t.p99 <= slo.p99) }, h('i', null, 'p99'), h('b', null, Lab.ms(t.p99))),
         h('span', { class: 'm' + bad(!slo || slo.err == null || t.err <= slo.err) }, h('i', null, 'Errors'), h('b', null, Lab.pct(t.err, 1))),
         slo && slo.lag != null ? h('span', { class: 'm m-lag' + bad(t.lag <= slo.lag) }, h('i', null, 'Job lag'), h('b', null, Lab.secs(t.lag))) : null,
-        h('span', { class: 'm quiet' }, h('i', null, 'Cost'), h('b', null, Lab.money(designCost()) + '/mo')));
+        h('span', { class: 'm quiet' }, h('i', null, 'Cost'), h('b', null, Lab.money(designCost()) + '/mo'))].filter(Boolean));
     }
     idleMetrics();
 

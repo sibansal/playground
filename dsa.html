@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#061316">
   <title>DSA Hub — Simran Bansal Playground</title>
   <meta name="description"
-    content="Every way to learn the 25 core DSA patterns: a hands-on pattern game, a 99-problem pattern lab, and a 75-problem hard lab.">
+    content="Every way to learn the 25 core DSA patterns: a hands-on pattern game, a 99-problem pattern lab, a 75-problem hard lab, and AI-written interview questions.">
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23538e97' stroke-width='2'><path d='M4 17l6-6-6-6M12 19h8'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,7 +67,8 @@
     .grad { background: linear-gradient(110deg, #fff 10%, var(--accent-200) 45%, var(--primary) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .hub-head p { color: var(--text-muted); max-width: 640px; margin: 8px 0 14px; font-size: 15px; }
     .hub-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .tracks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 960px) { .tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .track {
       position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 16px;
       border-radius: 16px; border: 1px solid var(--card-border); background: var(--surface); text-decoration: none;
@@ -121,8 +122,8 @@
     <div class="hub" id="hub">
       <div class="hub-head">
         <h2>DSA, your way. <span class="grad">Play. Practice. Master.</span></h2>
-        <p>Build intuition with a hands-on game, step through real interview problems in the Pattern Lab, then finish
-          with the hardest ones in the Hard Lab.</p>
+        <p>Build intuition with a hands-on game, step through real interview problems in the Pattern Lab, then take on
+          the hardest ones in the Hard Lab and rehearse with fresh questions in the AI Lab.</p>
         <div class="hub-actions">
           <a class="btn primary" href="./dsa-games/index.html">▶ Start: DSA Adventure</a>
           <a class="btn" href="https://blog.sibansal.dev/the-only-25-patterns-you-need-to-master-dsa" target="_blank"
@@ -159,6 +160,15 @@
             step-by-step logic.</span>
           <span class="t-meta">75 problems · LeetCode Hard</span>
           <span class="t-go">Open Hard Lab →</span>
+        </a>
+        <a class="track" href="./dsa-ai-lab/index.html" style="--i:3">
+          <span class="t-ico" aria-hidden="true">🤖</span>
+          <span class="t-step">Step 4 · Interview · beta</span>
+          <span class="t-name">AI Lab</span>
+          <span class="t-blurb">Fresh AI-written interview questions for a pattern you pick, or a random one. Code, test and
+            get a review.</span>
+          <span class="t-meta">Python · JavaScript</span>
+          <span class="t-go">Open AI Lab →</span>
         </a>
       </nav>
     </div>

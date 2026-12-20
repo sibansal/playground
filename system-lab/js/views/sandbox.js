@@ -7,6 +7,9 @@
 
   const KEY = 'systemLab.sandbox.v1';
   const START = { nodes: [{ id: 'users', type: 'client', x: 80, y: 240, locked: true }], wires: [] };
+  const PALETTE = ['limiter', 'cdn', 'lb', 'ws', 'app', 'idgen', 'queue', 'worker', 'cache', 'sql', 'kv', 'search', 'tsdb', 'geo', 'zset', 'obj'];
+  // traffic settings an AI Lab challenge needs beyond the sandbox's own sliders
+  const EXTRA = ['edgeHit', 'readStore', 'job', 'jobMs', 'workerStore', 'capScale', 'conns', 'poll', 'push', 'abuse'];
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* ignore */ } };
 
@@ -22,7 +25,10 @@
         if (traffic.chaos.spike) events.push({ at: 15, kind: 'spike', x: 3, dur: 15, ramp: 5, label: 'Traffic spike ×3' });
         if (traffic.chaos.kill) events.push({ at: 25, kind: 'kill', target: 'app', count: 1, label: 'App instance crashed' });
         if (traffic.chaos.flush) events.push({ at: 40, kind: 'flush', target: 'cache', label: 'Cache flushed' });
-        return { rps: traffic.rps, read: traffic.read, skew: traffic.skew, profile: traffic.profile, ticks: 60, events };
+        const extra = traffic.extra && traffic.extra.scenario;
+        const more = {};
+        if (extra) EXTRA.forEach((k) => { if (extra[k] != null) more[k] = extra[k]; });
+        return Object.assign(more, { rps: traffic.rps, read: traffic.read, skew: traffic.skew, profile: traffic.profile, ticks: 60, events });
       };
       const spec = { scenario: scenario(), slo: null, rules: [] };
       const trafficBtn = h('button', { class: 'btn small', type: 'button', title: 'Traffic & chaos' }, '⚙️', h('span', { class: 'lbl' }, ' Traffic'));
@@ -32,10 +38,11 @@
       const studio = Lab.studio(main, {
         mode: 'sandbox',
         spec,
-        palette: ['limiter', 'cdn', 'lb', 'ws', 'app', 'idgen', 'queue', 'worker', 'cache', 'sql', 'kv', 'search', 'tsdb', 'geo', 'zset', 'obj'],
+        palette: PALETTE,
         design: st.design && st.design.nodes ? st.design : START,
         resetTo: START,
-        intro: 'Free build. Every component is unlocked. Set your own traffic and chaos under <b>⚙️ Traffic</b>.',
+        intro: 'Free build. Every component is unlocked. Set your own traffic and chaos under <b>⚙️ Traffic</b>.'
+          + (traffic.extra ? ` Traffic also includes the extra load from <b>${Lab.esc(traffic.extra.from || 'an AI Lab challenge')}</b>.` : ''),
         hints: ['Try the same traffic with and without a cache, and compare the cost.', 'Push app instances to ~90% busy and watch p99 hockey-stick.', 'Turn on chaos and remove redundancy one piece at a time.'],
         extraActions: [trafficBtn, aiBtn],
         scenario,
@@ -136,10 +143,31 @@
           h('div', { class: 'knob col' }, h('span', { class: 'knob-l' }, 'Shape'), prof),
           h('b', { class: 'sub-h' }, 'Chaos'),
           tog('spike', '⚡ Spike ×3 at 15s'), tog('kill', '💥 Kill an app instance at 25s'), tog('flush', '🧊 Flush the cache at 40s'));
+        if (traffic.extra) {
+          const drop = h('button', { class: 'btn small', type: 'button' }, 'Remove challenge load');
+          drop.onclick = () => { delete traffic.extra; sync(); drop.parentNode.remove(); };
+          box.append(h('div', { class: 'knob' }, h('span', { class: 'knob-l' }, 'Extra load from ' + (traffic.extra.from || 'AI Lab')), drop));
+        }
         sync();
         Lab.sheet('⚙️ Traffic & chaos', box, { onClose: () => studio.canvas.render() });
       });
       return () => studio.destroy();
+    },
+  };
+
+  /* Used by the AI Lab: read the sandbox design, or load a design and its traffic into the sandbox. */
+  Lab.sandbox = {
+    PALETTE,
+    design() { const d = load().design; return d && d.nodes && d.nodes.length > 1 ? d : null; },
+    open(design, scenario, from) {
+      const st = load();
+      st.design = design;
+      st.traffic = {
+        rps: scenario.rps, read: scenario.read, skew: scenario.skew || 1, profile: 'steady', chaos: { kill: false, flush: false, spike: false },
+        extra: { from, scenario: EXTRA.reduce((o, k) => { if (scenario[k] != null) o[k] = scenario[k]; return o; }, {}) },
+      };
+      save(st);
+      location.hash = '#/sandbox';
     },
   };
 })(window);

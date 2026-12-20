@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#061316">
+  <title>AI Lab (beta) — Simran Bansal Playground</title>
+  <meta name="description" content="Interview-level coding practice: AI-written questions for 25 DSA patterns, solved and checked in your browser in Python or JavaScript.">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23538e97' stroke-width='2'><path d='M4 17l6-6-6-6M12 19h8'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="css/lab.css">
+</head>
+
+<body class="app">
+  <div class="page-load" aria-hidden="true"></div>
+  <div class="page-load-note" role="status">Slow connection · still loading…</div>
+  <script>addEventListener('load', function () { document.documentElement.classList.add('loaded'); });</script>
+  <div class="bg-glow-tl" aria-hidden="true"></div>
+  <div class="bg-glow-br" aria-hidden="true"></div>
+  <div class="bg-grid-faint" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back" href="../dsa.html" aria-label="Back to DSA Hub">←<span class="lbl"> DSA Hub</span></a>
+    <h1>AI Lab <span class="beta">beta</span></h1>
+    <button class="btn" type="button" id="newBtn" hidden>＋ New question</button>
+    <a class="pill" href="../ai-health.html" title="Status of the free AI APIs">🩺<span class="lbl"> AI health</span></a>
+  </header>
+
+  <main>
+    <section id="setup">
+      <div class="hero">
+        <h2>Interview practice, <span class="grad">written on demand.</span></h2>
+        <p>A free public AI writes a new question for the pattern you pick. Solve it in Python or JavaScript against
+          the clock; your code runs and is tested in your browser.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Pattern</h3>
+        <div class="opts" id="patterns"></div>
+        <h3>Difficulty</h3>
+        <div class="opts" id="levels"></div>
+        <h3>Language</h3>
+        <div class="opts" id="langs"></div>
+        <div class="row">
+          <button class="btn primary" type="button" id="generate">✨ Generate question</button>
+          <span class="busy" id="busy" hidden>
+            <span class="spin" aria-hidden="true"></span><span id="genStatus" role="status"></span>
+            <button class="btn small" type="button" id="cancel">Cancel</button>
+          </span>
+        </div>
+        <div class="gen-error" id="genError" role="alert" hidden></div>
+        <p class="meta">No account or key needed. Questions and AI reviews come from third-party services that may log
+          what is sent, so don't put personal or confidential data in your code.</p>
+      </div>
+
+      <div class="panel" id="historyBox" hidden>
+        <h3>Your recent questions</h3>
+        <ul class="history" id="history"></ul>
+      </div>
+    </section>
+
+    <section id="solve" hidden>
+      <article class="panel problem">
+        <div class="row" id="badges"></div>
+        <h2 id="qTitle"></h2>
+        <div class="prose" id="statement"></div>
+        <div id="examples"></div>
+        <div id="constraintsBox">
+          <h3>Constraints</h3>
+          <ul class="ai-ul" id="constraints"></ul>
+        </div>
+        <ul class="ai-ul hints" id="hintList"></ul>
+        <div class="row">
+          <button class="btn small" type="button" id="hintBtn"></button>
+          <button class="btn small" type="button" id="solutionBtn">👀 Solution</button>
+        </div>
+        <div class="prose" id="solutionBox"></div>
+        <p class="meta" id="qMeta"></p>
+      </article>
+
+      <div class="panel work">
+        <div class="row">
+          <div class="opts" id="langTabs" role="tablist" aria-label="Language"></div>
+          <span class="grow"></span>
+          <span class="timer" id="timer"></span>
+          <button class="btn small" type="button" id="resetBtn" title="Replace your code with the empty starter">↺ Reset</button>
+        </div>
+        <div class="editor">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <textarea class="code-input" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Code editor"></textarea>
+          <ul class="ac-pop" id="acPop" role="listbox" aria-label="Suggestions" hidden></ul>
+        </div>
+        <button type="button" class="lint-bar ok" id="lintBar"></button>
+        <div class="row">
+          <button class="btn" type="button" id="runBtn" title="Ctrl or ⌘ + Enter">▶ Run examples</button>
+          <button class="btn primary" type="button" id="submitBtn" title="Ctrl or ⌘ + Shift + Enter">Submit</button>
+          <span class="grow"></span>
+          <button class="btn ai" type="button" id="reviewBtn">✨ AI review</button>
+        </div>
+        <details class="custom">
+          <summary>Custom input</summary>
+          <p class="meta">A JSON array with one value per parameter.</p>
+          <div class="row">
+            <input type="text" id="customIn" spellcheck="false" aria-label="Custom input as a JSON array">
+            <button class="btn small" type="button" id="customBtn">Run</button>
+          </div>
+        </details>
+        <div id="output" aria-live="polite"></div>
+        <div class="prose" id="review" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../dsa-games/js/worlds.js"></script>
+  <script src="../dsa-games/js/lint.js"></script>
+  <script src="../js/ai.js"></script>
+  <script src="js/runner.js"></script>
+  <script src="js/generate.js"></script>
+  <script src="js/app.js"></script>
+  <script src="../js/refresh.js"></script>
+</body>
+
+</html>
