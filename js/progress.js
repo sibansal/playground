@@ -1,6 +1,6 @@
 /* Playground progress: back up and restore every game's progress as one JSON file.
    All games keep their progress in this site's localStorage (same origin), so one file covers
-   DSA Adventure, Memory Garden, System Lab, the AI Lab and the labs' layout prefs.
+   DSA Adventure, Memory Garden, System Lab, both AI Labs and the labs' layout prefs.
    Any element with [data-progress] opens the dialog; window.PlaygroundProgress exposes the API. */
 (function () {
   'use strict';
@@ -71,12 +71,15 @@
     var count = function (o) { return o && typeof o === 'object' ? Object.keys(o).length : 0; };
     var ai = parse(data['dsa_aiLab.v1']) || {}, asked = Array.isArray(ai.history) ? ai.history : [];
     var solved = asked.filter(function (h) { return h && h.solved; }).length;
+    var des = parse(data['systemLab.ai.v1']) || {}, tried = Array.isArray(des.history) ? des.history : [];
+    var passed = tried.filter(function (h) { return h && h.done && h.done.design; }).length;
     var levels = g.levels && typeof g.levels === 'object' ? Object.keys(g.levels).filter(function (id) { return count((g.levels[id] || {}).done); }).length : 0;
     var cases = s.cases && typeof s.cases === 'object' ? Object.keys(s.cases).filter(function (id) { return count((s.cases[id] || {}).done); }).length : 0;
     return [
       { icon: '🗺️', name: 'DSA Adventure', stat: levels + ' level' + (levels === 1 ? '' : 's') + ' started · ' + (+g.xp || 0) + ' XP' },
       { icon: '🌱', name: 'Memory Garden', stat: count(m.cards) + ' plant' + (count(m.cards) === 1 ? '' : 's') + ' · ' + count(m.rules) + ' rule cards' },
-      { icon: '🤖', name: 'AI Lab', stat: asked.length + ' question' + (asked.length === 1 ? '' : 's') + ' · ' + solved + ' solved' },
+      { icon: '🤖', name: 'DSA AI Lab', stat: asked.length + ' question' + (asked.length === 1 ? '' : 's') + ' · ' + solved + ' solved' },
+      { icon: '🧪', name: 'Design AI Lab', stat: tried.length + ' challenge' + (tried.length === 1 ? '' : 's') + ' · ' + passed + ' passed' },
       { icon: '🏗️', name: 'System Lab', stat: cases + ' case' + (cases === 1 ? '' : 's') + ' started · ' + (+s.xp || 0) + ' XP · ' + (Array.isArray(s.cards) ? s.cards.length : 0) + ' cards' },
     ];
   }

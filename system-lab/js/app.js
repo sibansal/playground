@@ -2,6 +2,7 @@
  *   #/                     hub
  *   #/case/:id[/:stage]    case study (first unlocked stage by default)
  *   #/sandbox              free build
+ *   #/ai[/:stage]          AI Lab (beta): AI-written challenges
  *   #/deck                 concept cards
  */
 (function (global) {
@@ -16,6 +17,7 @@
     if (parts[0] === 'case' && parts[1]) return { view: 'case', params: { id: parts[1], stage: parts[2] } };
     if (parts[0] === 'sandbox') return { view: 'sandbox', params: {} };
     if (parts[0] === 'deck') return { view: 'deck', params: {} };
+    if (parts[0] === 'ai') return { view: 'ai', params: { stage: parts[1] } };
     return { view: 'hub', params: {} };
   }
 

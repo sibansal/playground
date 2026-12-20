@@ -89,6 +89,28 @@ for (const meta of live) {
   if (Lab.evaluate(c.design.start, Lab.simulate(c.design.start, s0.scenario), s0).pass) fail(c.id, 'start design already passes');
 }
 
+// AI Lab: the challenges it generates must be solvable by their reference and not already solved
+if (!only.length) {
+  load('js/ai-case.js');
+  let seed = 1;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  let built = 0;
+  for (const d of Lab.aiCase.DOMAINS) {
+    for (const level of Object.keys(Lab.aiCase.LEVELS)) {
+      for (let k = 0; k < 4; k++) {
+        const r = Lab.aiCase.recipe(d.id, level, rand);
+        const c = Lab.aiCase.build(r);
+        const id = `ai-case ${d.id} ${level} [${r.traits}]`;
+        if (!c) { fail(id, 'no solvable reference'); continue; }
+        built++;
+        for (const spec of [c.design, c.chaos]) if (!Lab.evaluate(c.reference, Lab.simulate(c.reference, spec.scenario), spec).pass) fail(id, 'reference fails');
+        if (Lab.evaluate(c.start, Lab.simulate(c.start, c.design.scenario), c.design).pass) fail(id, 'empty design passes');
+      }
+    }
+  }
+  console.log(`\n🤖 AI Lab: ${built} generated challenges checked`);
+}
+
 console.log(`\ncases: ${live.length} live, ${Lab.CASES.length - live.length} planned`);
 if (failures) { console.log(`❌ ${failures} problem(s)`); process.exit(1); }
 console.log('all checks passed ✅');
