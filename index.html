@@ -93,6 +93,10 @@
     }
     .lab:hover .lab-go { box-shadow: var(--btn-glow-hover); }
 
+    /* a card across the whole row; its list sits side by side */
+    .lab.wide { grid-column: 1 / -1; }
+    @media (min-width: 721px) { .lab.wide .lab-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } }
+
     .why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
     .why-title { grid-column: 1 / -1; font-size: 13px; font-family: var(--mono); color: var(--accent-300); letter-spacing: .08em; text-transform: uppercase; }
     .why-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(83, 142, 151, 0.2); background: rgba(8, 14, 26, 0.55); }
@@ -216,6 +220,26 @@
             <span class="chip">29 cases</span>
             <span class="chip">5 areas</span>
             <span class="lab-go">Open System Lab →</span>
+          </div>
+        </a>
+
+        <a class="lab wide" href="./revision/index.html" style="--i:2">
+          <div class="lab-top">
+            <span class="lab-ico" aria-hidden="true">🏃</span>
+            <div><span class="lab-kicker">Interview revision</span><span class="lab-name">Revision Track</span></div>
+            <span class="live">Live</span>
+          </div>
+          <p class="lab-blurb">Day-by-day revision with tasks, simulations and timed tests.</p>
+          <ul class="lab-list">
+            <li><i>🛠️</i>Backend Sprint<small>35 days</small></li>
+            <li><i>🧪</i>SQL, Node, APIs, infra and AI<small>24 simulations</small></li>
+            <li><i>⏱️</i>Tests and scorecard<small>weak spots</small></li>
+          </ul>
+          <div class="lab-foot">
+            <span class="chip">SQL</span>
+            <span class="chip">Node.js</span>
+            <span class="chip">NestJS</span>
+            <span class="lab-go">Open Revision Track →</span>
           </div>
         </a>
       </nav>

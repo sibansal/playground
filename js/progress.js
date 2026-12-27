@@ -7,7 +7,7 @@
 
   var APP = 'sibansal-playground';
   var FORMAT = 1;
-  var PREFIXES = ['dsaGames.', 'systemLab.', 'dsa_'];
+  var PREFIXES = ['dsaGames.', 'systemLab.', 'dsa_', 'revision.'];
   var MAX_BYTES = 4 * 1024 * 1024;
 
   var owned = function (k) { return typeof k === 'string' && PREFIXES.some(function (p) { return k.indexOf(p) === 0; }); };
@@ -67,6 +67,7 @@
   }
 
   function summarize(data) {
+    var rv = parse(data['revision.v1']) || {};
     var g = parse(data['dsaGames.v2']) || {}, m = parse(data['dsaGames.memory.v1']) || {}, s = parse(data['systemLab.v1']) || {};
     var count = function (o) { return o && typeof o === 'object' ? Object.keys(o).length : 0; };
     var ai = parse(data['dsa_aiLab.v1']) || {}, asked = Array.isArray(ai.history) ? ai.history : [];
@@ -81,6 +82,7 @@
       { icon: '🤖', name: 'DSA AI Lab', stat: asked.length + ' question' + (asked.length === 1 ? '' : 's') + ' · ' + solved + ' solved' },
       { icon: '🧪', name: 'Design AI Lab', stat: tried.length + ' challenge' + (tried.length === 1 ? '' : 's') + ' · ' + passed + ' passed' },
       { icon: '🏗️', name: 'System Lab', stat: cases + ' case' + (cases === 1 ? '' : 's') + ' started · ' + (+s.xp || 0) + ' XP · ' + (Array.isArray(s.cards) ? s.cards.length : 0) + ' cards' },
+      { icon: '🏃', name: 'Revision Track', stat: Object.keys(rv.stars || {}).length + ' simulations solved · ' + Object.keys(rv.days || {}).filter(function (k) { return rv.days[k]; }).length + ' days done' },
     ];
   }
 
