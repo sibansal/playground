@@ -4,11 +4,14 @@ Interactive labs for DSA, system design and interview revision. A static site wi
 
 ## Console commands
 
-Open the browser console (F12, or ⌥⌘J on a Mac) on any page and type `play.help()`.
+Every page has a **Terminal** strip at the bottom. Click it (or press `` ` ``) and type `help`. There you can leave out `play.` and the brackets, for example `go sprint 5`; `clear` empties the screen and Esc closes it.
+
+The same commands work in the browser console (F12, or ⌥⌘J on a Mac) as `play.help()`.
 
 | Command | What it does |
 |---|---|
 | `play.help()` | List every command |
+| `play.about()` | Show the developer portfolio and project GitHub links |
 | `play.progress()` | Show what you have finished |
 | `play.export()` | Download a progress backup |
 | `play.import()` | Restore a progress backup |

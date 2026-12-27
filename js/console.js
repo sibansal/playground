@@ -29,7 +29,17 @@
   var read = function (key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } };
   var write = function (key, value) { localStorage.setItem(key, JSON.stringify(value)); };
   var reload = function () { setTimeout(function () { location.reload(); }, 900); };
-  var say = function (msg, color) { console.log('%c' + msg, 'color:' + (color || '#9CC2C8') + ';font-weight:600'); };
+  /* messages go to the browser console and, once it has been built, to the on-page terminal */
+  var screen = null;
+  function print(text, color) {
+    if (!screen) return;
+    var line = document.createElement('div');
+    line.textContent = text;
+    if (color) line.style.color = color;
+    screen.appendChild(line);
+    screen.scrollTop = screen.scrollHeight;
+  }
+  var say = function (msg, color) { console.log('%c' + msg, 'color:' + (color || '#9CC2C8') + ';font-weight:600'); print(msg, color || '#9CC2C8'); };
   var fail = function (e) { say('✗ ' + e.message, '#f87171'); };
 
   /* keeps the real progress: a second cheat does not overwrite the backup with cheated data */
@@ -43,11 +53,13 @@
     var cases = Object.values(read('systemLab.v1', {}).cases || {});
     var levels = Object.values(read('dsaGames.v2', {}).levels || {});
     var rv = read('revision.v1', {});
-    console.table({
+    var table = {
       'DSA Adventure': { done: levels.filter(function (l) { return l.done && l.done.recap; }).length + ' levels', xp: read('dsaGames.v2', {}).xp || 0 },
       'System Lab': { done: cases.filter(function (c) { return c.done && c.done.recap; }).length + ' cases', xp: read('systemLab.v1', {}).xp || 0 },
       'Backend Sprint': { done: Object.values(rv.days || {}).filter(Boolean).length + ' days', xp: '–' },
-    });
+    };
+    console.table(table);
+    Object.keys(table).forEach(function (k) { print(k + ': ' + table[k].done + (table[k].xp === '–' ? '' : ' · ' + table[k].xp + ' XP')); });
     return 'Type play.export() to back this up.';
   };
   play.export = function () { progressApi().then(function (api) { api.exportFile(); say('⬇️ Backup downloaded.'); }).catch(fail); return 'Exporting…'; };
@@ -253,9 +265,32 @@
     return '🧘 All quiet.';
   };
 
+  /* ---------- about ---------- */
+  var LINKS = [['Developer portfolio', 'https://sibansal.dev/'], ['Project on GitHub', 'https://github.com/sibansal/playground']];
+  /* a clickable line in the on-page terminal; the browser console links plain URLs by itself */
+  function link(label, url) {
+    console.log(label + ': ' + url);
+    if (!screen) return;
+    var line = document.createElement('div'), a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = url;
+    a.style.color = '#5eead4';
+    line.append(label + ': ', a);
+    screen.appendChild(line);
+    screen.scrollTop = screen.scrollHeight;
+  }
+  play.about = function () {
+    say('Playground: interactive labs for DSA, system design and interview revision, built by Simran Bansal.');
+    LINKS.forEach(function (l) { link(l[0], l[1]); });
+    return 'Thanks for playing.';
+  };
+
   /* ---------- help ---------- */
   var HELP = [
     ['play.help()', 'Progress', 'This list'],
+    ['play.about()', 'Site', 'Developer portfolio and GitHub links'],
     ['play.progress()', 'Progress', 'What you have finished'],
     ['play.export() / play.import()', 'Progress', 'Back up or restore a progress file'],
     ['play.reset() / play.reset("dsa")', 'Progress', 'Clear all progress, or one of dsa, system, revision (asks first)'],
@@ -277,8 +312,106 @@
   ];
   play.help = function () {
     console.table(HELP.map(function (r) { return { command: r[0], kind: r[1], does: r[2] }; }));
+    HELP.forEach(function (r) { print(r[0] + '  —  ' + r[2]); });
     return 'Everything stays in this browser.';
   };
 
-  say('🎮 Type play.help() for console commands.');
+  /* ---------- the strip at the bottom of every page, and the terminal it opens ---------- */
+  var CSS = [
+    'body{padding-bottom:28px!important}',
+    '.pt-strip{position:fixed;left:0;right:0;bottom:0;z-index:40;height:28px;display:flex;align-items:center;gap:8px;padding:0 14px;border:0;border-top:1px solid rgba(83,142,151,.35);background:#061316;color:#9CC2C8;font:12px "JetBrains Mono",ui-monospace,monospace;cursor:pointer;text-align:left}',
+    '.pt-strip:hover{color:#fff}',
+    '.pt-strip small{margin-left:auto;color:#849ca0;font-size:11px}',
+    '.pt-term{position:fixed;left:0;right:0;bottom:28px;z-index:41;display:flex;flex-direction:column;height:min(320px,55vh);border-top:1px solid rgba(132,190,194,.5);background:rgba(4,12,16,.98);color:#e2e8f0;font:12.5px/1.6 "JetBrains Mono",ui-monospace,monospace}',
+    '.pt-term[hidden]{display:none}',
+    '.pt-out{flex:1;overflow:auto;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain}',
+    '.pt-term form{display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-top:1px solid rgba(83,142,151,.25)}',
+    '.pt-term input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:16px "JetBrains Mono",ui-monospace,monospace;caret-color:#5eead4}',
+    '.pt-strip:focus-visible{outline:2px solid #84bec2;outline-offset:-2px}',
+    '@media (max-width:560px){.pt-strip small{display:none}}',
+    '@media print{.pt-strip,.pt-term{display:none}body{padding-bottom:0!important}}',
+  ].join('');
+
+  /* runs "help", "go sprint 5" or "play.go('sprint', 5)": only play commands, never arbitrary code */
+  function run(text) {
+    print('> ' + text, '#849ca0');
+    var m = text.trim().replace(/^play\./, '').match(/^([a-z]+)([\s\S]*)$/i);
+    var name = m && m[1];
+    if (name === 'clear') { screen.textContent = ''; return; }
+    if (!name || !Object.prototype.hasOwnProperty.call(play, name)) return print('Unknown command. Type help.', '#f87171');
+    var args = m[2].split(/[\s,();]+/).map(function (a) { return a.replace(/^["']|["']$/g, ''); }).filter(Boolean);
+    try {
+      var out = play[name].apply(play, args);
+      if (typeof out === 'string') print(out);
+      else if (out && out.then) {
+        print('Working…');
+        out.then(function () { print('Done.'); }, fail);
+      }
+    } catch (e) { fail(e); }
+  }
+
+  function terminal() {
+    var style = document.createElement('style');
+    style.textContent = CSS;
+    document.head.appendChild(style);
+
+    var strip = document.createElement('button');
+    strip.type = 'button';
+    strip.className = 'pt-strip';
+    strip.setAttribute('aria-expanded', 'false');
+    var label = document.createElement('span'), hint = document.createElement('small');
+    label.textContent = '>_ Terminal';
+    hint.textContent = 'press ` to open';
+    strip.append(label, hint);
+
+    var box = document.createElement('section');
+    box.className = 'pt-term';
+    box.hidden = true;
+    box.setAttribute('aria-label', 'Terminal');
+    screen = document.createElement('div');
+    screen.className = 'pt-out';
+    screen.setAttribute('role', 'log');
+    var form = document.createElement('form'), mark = document.createElement('span'), input = document.createElement('input');
+    mark.textContent = 'play>';
+    input.setAttribute('aria-label', 'Command');
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('autocapitalize', 'off');
+    input.spellcheck = false;
+    form.append(mark, input);
+    box.append(screen, form);
+    document.body.append(box, strip);
+    print('Type help to see every command. Esc closes.');
+
+    var history = [], at = 0;
+    function toggle(open) {
+      box.hidden = !open;
+      strip.setAttribute('aria-expanded', String(open));
+      if (open) input.focus(); else strip.focus();
+    }
+    strip.addEventListener('click', function () { toggle(box.hidden); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      input.value = '';
+      if (!text) return;
+      history.push(text);
+      at = history.length;
+      run(text);
+    });
+    /* typing here must not drive the games' keyboard shortcuts */
+    ['keydown', 'keyup', 'keypress'].forEach(function (type) { box.addEventListener(type, function (e) { e.stopPropagation(); }); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === '`') { e.preventDefault(); toggle(false); }
+      else if (e.key === 'ArrowUp' && at > 0) { e.preventDefault(); input.value = history[--at]; }
+      else if (e.key === 'ArrowDown' && at < history.length) { e.preventDefault(); input.value = history[++at] || ''; }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select,[contenteditable]')) return;
+      e.preventDefault();
+      toggle(box.hidden);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', terminal); else terminal();
+
+  console.log('%c🎮 Type play.help() for console commands.', 'color:#9CC2C8;font-weight:600');
 })();
