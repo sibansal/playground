@@ -10,7 +10,7 @@ const sprint = new URL('../backend-sprint/', import.meta.url);
 /* load exactly the scripts the page loads, in its order, skipping the ones that need a browser */
 const scripts = [...readFileSync(new URL('index.html', sprint), 'utf8').matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
 globalThis.window = globalThis;
-for (const src of scripts) if (!/runner|labview|lesson\.js|app\.js|pg\.js|refresh\.js|progress\.js/.test(src)) await import(new URL(src, sprint));
+for (const src of scripts) if (!/runner|labview|lesson\.js|app\.js|pg\.js|refresh\.js|console\.js|progress\.js/.test(src)) await import(new URL(src, sprint));
 const { Sprint, Sim, SqlLab, Track, LeetCode, Worlds, Lib, Score } = globalThis;
 
 let failed = 0;

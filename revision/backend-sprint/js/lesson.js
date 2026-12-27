@@ -29,7 +29,7 @@
     let ids = day.missions.concat(day.also || []);
     if (day.redo) {
       const all = day.redo.flatMap((n) => { const d = global.Sprint.days[n - 1]; return d.missions.concat(d.also || []).map((id) => ({ n, id })); });
-      const failed = all.filter(({ n, id }) => { const l = (state.lessons || {})[n]; return !(l && l.result && l.result.solved[id]); });
+      const failed = all.filter(({ n, id }) => { const l = (state.lessons || {})[n]; return !(l && l.result && (l.result.cheated || l.result.solved[id])); });
       ids = [...new Set((failed.length ? failed : all).map((x) => x.id))].slice(0, 5);
     }
     return ids.map((id) => Lib.missions[id]);
@@ -262,7 +262,7 @@
       }
       const i = Math.min(at.p, missions.length - 1), m = missions[i];
       const tabs = h('div', { class: 'missions' }, missions.map((x, n) => {
-        const mark = done ? (v.result.solved[x.id] ? ' ✓' : ' ✗') : v.solved[x.id] ? ' ✓' : (v.code[x.id] || '').trim() ? ' •' : '';
+        const mark = done ? (v.result.cheated || v.result.solved[x.id] ? ' ✓' : ' ✗') : v.solved[x.id] ? ' ✓' : (v.code[x.id] || '').trim() ? ' •' : '';
         return h('button', { type: 'button', 'aria-pressed': String(n === i), 'aria-label': `Mission ${n + 1}`, onclick: () => go({ p: n }) }, h('i', { 'aria-hidden': 'true' }, icon(x)), h('span', null, `${n + 1}${mark}`));
       }));
       const last = i < missions.length - 1 ? btn('Next mission →', () => go({ p: i + 1 }), 'primary') : timed && done ? btn('Score →', () => go({ step: 'score' }), 'primary') : checkButton();
@@ -274,8 +274,8 @@
     const perConcept = concepts.map((c) => {
       const qs = questions.filter((q) => q.concept === c.id);
       const ms = missions.filter((m) => m.concept === c.id);
-      const right = qs.filter((q) => v.answers[q.id] === q.right).length;
-      const built = done ? ms.filter((m) => v.result.solved[m.id]).length : 0;
+      const right = done && v.result.cheated ? qs.length : qs.filter((q) => v.answers[q.id] === q.right).length;
+      const built = done ? ms.filter((m) => v.result.cheated || v.result.solved[m.id]).length : 0;
       const of = qs.length + ms.length;
       const part = of ? (right + built) / of : 1;
       return { c, right, asked: qs.length, built, missions: ms.length, weak: done && part < 1, part };
