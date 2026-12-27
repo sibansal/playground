@@ -103,6 +103,10 @@
     .why-item i { font-style: normal; font-size: 18px; line-height: 1.3; }
     .why-item b { display: block; color: #fff; font-size: 13.5px; }
     .why-item span { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+    /* planned labs: not links yet, so dashed */
+    .soon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .soon-item { border-style: dashed; }
+
     .site-foot { position: relative; z-index: 1; border-top: 1px solid rgba(41, 76, 82, 0.4); background: rgba(6, 19, 22, 0.6); }
     .site-foot .in { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; padding: 18px max(16px, calc((100vw - 1100px) / 2)) max(18px, env(safe-area-inset-bottom)); font-size: 13px; color: var(--text-muted); }
     .site-foot .heart { color: #f87171; }
@@ -243,6 +247,19 @@
           </div>
         </a>
       </nav>
+
+      <section class="why soon" aria-labelledby="soonTitle">
+        <h3 class="why-title" id="soonTitle">Coming soon</h3>
+        <div class="why-item soon-item"><i aria-hidden="true">🗄️</i>
+          <div><b>SQL Lab</b><span>Write and run queries, and learn from each result.</span></div>
+        </div>
+        <div class="why-item soon-item"><i aria-hidden="true">📝</i>
+          <div><b>Mock Assessments</b><span>Timed, exam-style practice with a score at the end.</span></div>
+        </div>
+        <div class="why-item soon-item"><i aria-hidden="true">🤖</i>
+          <div><b>AI Labs</b><span>Hands-on practice with LLM APIs, retrieval and safety.</span></div>
+        </div>
+      </section>
 
       <section class="why" aria-label="Why a playground">
         <h3 class="why-title">Why a playground?</h3>
