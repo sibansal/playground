@@ -1,0 +1,67 @@
+/* Backend Sprint home: the System Lab syllabus layout in the site theme */
+main.home { display: grid; grid-template-columns: minmax(300px, 370px) minmax(0, 760px); justify-content: center; align-items: start; column-gap: clamp(24px, 4vw, 56px); max-width: 1240px; padding: 22px 16px 48px; }
+.syl-side { position: sticky; top: 68px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100dvh - 84px); overflow-y: auto; scrollbar-width: none; }
+.syl-side > * { flex-shrink: 0; }
+.syl-resume { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(150deg, rgba(41, 76, 82, .55), var(--surface) 70%); border: 1px solid rgba(132, 190, 194, .45); }
+.kicker { font: 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-300); }
+.syl-r-title { color: #fff; font-size: 20px; }
+.syl-r-sub { color: var(--text-muted); font-size: 13.5px; }
+.syl-resume .btn { margin-top: 8px; }
+.syl-bar { display: block; height: 4px; border-radius: 99px; background: rgba(132, 190, 194, .16); overflow: hidden; }
+.syl-bar i { display: block; height: 100%; background: var(--accent-300); }
+.syl-index { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+.syl-jump { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 6px 10px; border-radius: 10px; border: 1px solid transparent; background: none; text-align: left; }
+.syl-jump:hover { background: rgba(83, 142, 151, .12); }
+.syl-jump.cur { border-color: rgba(132, 190, 194, .5); background: rgba(41, 76, 82, .35); }
+.syl-j-ico { grid-row: 1 / span 2; font: 600 13px var(--mono); color: var(--accent-300); text-align: center; }
+.syl-j-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.syl-j-meta { font: 11px var(--mono); color: var(--accent-300); }
+.syl-jump .syl-bar { grid-column: 2 / -1; }
+
+.syl-list { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.syl-sec { scroll-margin-top: 60px; }
+.syl-h { display: grid; grid-template-columns: auto minmax(0, 1fr) 90px; align-items: center; gap: 12px; padding: 0 4px 12px; }
+.syl-h-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: rgba(41, 76, 82, .45); border: 1px solid var(--line); font: 600 13px var(--mono); color: var(--accent-200); }
+.syl-h h3 { margin: 0; font: 700 17px/1.3 Inter, sans-serif; letter-spacing: -.01em; text-transform: none; color: #fff; }
+.syl-h-txt small { display: block; color: var(--text-muted); font-size: 12.5px; }
+.syl-h-meta { display: flex; flex-direction: column; gap: 5px; text-align: right; }
+.syl-h-meta small { font: 11px var(--mono); color: var(--accent-300); }
+
+.syl-items { list-style: none; display: flex; flex-direction: column; gap: 4px; border-left: 2px solid rgba(83, 142, 151, .22); margin-left: 22px; padding-left: 10px; }
+.syl-row { position: relative; display: grid; grid-template-columns: 22px 26px minmax(0, 1fr) auto auto; grid-template-areas: "mark num txt pill stars"; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid transparent; text-decoration: none; }
+.syl-row:hover { background: rgba(83, 142, 151, .1); border-color: var(--line); }
+.syl-row::before { content: ''; position: absolute; left: -16px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--bg); border: 2px solid rgba(83, 142, 151, .4); }
+.syl-row.done::before { background: var(--ok); border-color: var(--ok); }
+.syl-row.wip::before { background: #fbbf24; border-color: #fbbf24; }
+.syl-row.is-next { background: rgba(132, 190, 194, .1); border-color: rgba(132, 190, 194, .45); }
+.syl-row.is-next::before { background: var(--accent-200); border-color: var(--accent-200); }
+.syl-row.skipped { opacity: .55; }
+.syl-mark { grid-area: mark; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); font-size: 11px; font-weight: 700; color: var(--text-dim); }
+.syl-row.done .syl-mark { background: var(--ok); border-color: transparent; color: var(--bg); }
+.syl-row.wip .syl-mark { color: #fbbf24; border-color: rgba(251, 191, 36, .55); }
+.syl-num { grid-area: num; font: 12px var(--mono); color: var(--text-dim); }
+.syl-txt { grid-area: txt; display: flex; flex-direction: column; min-width: 0; }
+.syl-txt b { color: #fff; font-size: 15px; font-weight: 600; }
+.syl-txt small { color: var(--text-muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.syl-pill { grid-area: pill; font: 11px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-muted); white-space: nowrap; }
+.syl-pill.next { background: var(--accent-100); border-color: transparent; color: var(--bg); font-weight: 600; }
+.syl-stars { grid-area: stars; color: #fde68a; font-size: 13px; letter-spacing: 1px; white-space: nowrap; }
+.syl-stars.none { color: var(--text-dim); opacity: .55; }
+
+.syl-side .card { margin-top: 0; }
+.syl-side .row { margin-top: 8px; }
+.syl-list > h3 { margin: 12px 0 -10px; scroll-margin-top: 60px; }
+.syl-list > .card { margin-top: 0; }
+.syl-list .btn.danger { align-self: flex-start; margin-top: 0; }
+
+@media (max-width: 899px) {
+  main.home { grid-template-columns: minmax(0, 1fr); row-gap: 18px; padding: 14px 12px 32px; }
+  .syl-side { position: static; max-height: none; overflow: visible; }
+  .syl-index { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .syl-jump { flex: 0 0 auto; min-width: 168px; }
+  .syl-items { margin-left: 15px; padding-left: 8px; }
+  .syl-row { grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-areas: "mark txt stars" "mark txt pill"; gap: 2px 10px; padding: 10px; }
+  .syl-row::before { left: -14px; }
+  .syl-num { display: none; }
+  .syl-pill { justify-self: end; font-size: 10px; padding: 1px 7px; }
+}

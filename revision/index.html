@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="shared/revision.css">
+  <link rel="stylesheet" href="shared/home.css">
 </head>
 
 <body>
@@ -21,17 +22,20 @@
     <h1>Revision <span>Track</span></h1>
     <button class="pill" type="button" data-progress title="Export or import your progress" aria-label="Back up or restore progress">💾</button>
   </header>
-  <main>
-    <h2>Pick a track</h2>
-    <p class="muted">Each track is a day-by-day plan with tasks and simulations.</p>
-    <a class="level track" href="backend-sprint/index.html">
-      <i aria-hidden="true">🛠️</i>
-      <span>
-        <b>Backend Sprint</b>
-        <small>35 days, from a baseline test to a full mock interview</small>
-        <span class="chips"><span>SQL</span><span>PostgreSQL</span><span>Node.js</span><span>NestJS</span><span>REST and auth</span><span>Redis</span><span>Queues</span><span>Docker</span><span>AWS</span><span>System design</span><span>DSA</span><span>LLM and RAG</span></span>
-      </span>
-    </a>
+  <main class="hub">
+    <div class="hub-head">
+      <h2>Revise, your way. <span class="grad">Learn. Test. Own.</span></h2>
+      <p>Day-by-day plans with tasks, simulations and timed tests.</p>
+    </div>
+    <nav class="tracks" aria-label="Tracks">
+      <a class="card-track" href="backend-sprint/index.html">
+        <span class="t-ico" aria-hidden="true">🛠️</span>
+        <span class="t-step">35 days</span>
+        <span class="t-name">Backend Sprint</span>
+        <span class="t-blurb">SQL, Node.js, APIs, infrastructure, system design, DSA and LLM features, from a baseline test to a full mock interview.</span>
+        <span class="t-go">Open Backend Sprint →</span>
+      </a>
+    </nav>
   </main>
   <div class="bg-glow-tl" aria-hidden="true"></div>
   <div class="bg-glow-br" aria-hidden="true"></div>

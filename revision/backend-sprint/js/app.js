@@ -71,13 +71,6 @@
       h('p', { class: 'say' }, weak.length ? 'Fix first: ' + weak.map((r) => `${r.name} (${r.latest} of ${r.target})`).join(' and ') + '.' : rows.some((r) => r.latest !== null) ? 'Every tested topic is at its target.' : 'Take the Day 1 baseline to start the scorecard.'));
   }
 
-  const dayTile = (d, s) => {
-    const date = dateOf(s, d.n), now = date === today(), done = s.days[d.n], skipped = !done && s.skipped[d.n];
-    return h('a', { class: 'tile' + (now ? ' today' : '') + (done ? ' done' : '') + (skipped ? ' skipped' : ''), href: '#/day/' + d.n },
-      h('b', null, `Day ${d.n}` + (done ? ' ✓' : skipped ? ' ⏭' : '')), h('span', null, d.title),
-      h('small', null, [date ? dayLabel(date) : null, now ? 'today' : null, skipped ? 'skipped' : null].filter(Boolean).join(' · ')));
-  };
-
   /* choose the date that becomes Day 1: a Monday shortcut or any date; progress is kept */
   function startPicker() {
     const [thisMonday, nextMonday] = mondays();
@@ -107,26 +100,86 @@
     window.scrollTo(0, 0);
   }
 
+  /* home: side panel (resume, dates, progress, jump list), then every day grouped by week, the queue and the scorecard */
+  const bar = (count, total) => h('span', { class: 'syl-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.round((count / total) * 100)}%` }));
+  const jumpTo = (el) => el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+
+  function dayRow(d, s, next) {
+    const lesson = s.lessons[d.n];
+    const score = lesson && lesson.result ? lesson.result.score : null;
+    const started = !!lesson && (!!lesson.start || Object.keys(lesson.answers || {}).length > 0 || Object.keys(lesson.code || {}).length > 0);
+    const status = s.days[d.n] ? 'done' : s.skipped[d.n] ? 'skipped' : started ? 'wip' : 'todo';
+    const date = dateOf(s, d.n), isNext = next === d;
+    const note = [date ? (date === today() ? 'Today' : dayLabel(date)) : null, d.minutes ? `⏱ ${d.minutes} min test` : null, d.tech.join(', ')].filter(Boolean).join(' · ');
+    const said = { done: 'finished', wip: 'in progress', skipped: 'skipped', todo: 'not started' }[status] + (score === null ? '' : `, scored ${score} of 3`);
+    return h('li', null, h('a', { class: `syl-row ${status}${isNext ? ' is-next' : ''}`, href: '#/day/' + d.n, 'aria-label': `Day ${d.n}, ${d.title}, ${said}` },
+      h('span', { class: 'syl-mark', 'aria-hidden': 'true' }, { done: '✓', wip: '●', skipped: '⏭', todo: '○' }[status]),
+      h('span', { class: 'syl-num', 'aria-hidden': 'true' }, String(d.n)),
+      h('span', { class: 'syl-txt' }, h('b', null, d.title), h('small', null, note)),
+      isNext ? h('span', { class: 'syl-pill next' }, status === 'wip' ? 'Resume ▶' : 'Next ▶') : status === 'skipped' ? h('span', { class: 'syl-pill' }, 'Skipped') : null,
+      h('span', { class: 'syl-stars' + (score ? '' : ' none'), 'aria-hidden': 'true' }, '★'.repeat(score || 0) + '☆'.repeat(3 - (score || 0)))));
+  }
+
   function home() {
     const s = read();
     const start = startOf(s);
     const open = (d) => !s.days[d.n] && !s.skipped[d.n];
-    const now = days.find((d) => dateOf(s, d.n) === today() && open(d)) || days.find(open) || days[0];
+    const next = days.find((d) => dateOf(s, d.n) === today() && open(d)) || days.find(open) || null;
+    const done = days.filter((d) => s.days[d.n]).length;
+    const stars = days.reduce((sum, d) => sum + ((s.lessons[d.n] && s.lessons[d.n].result && s.lessons[d.n].result.score) || 0), 0);
+    const began = done > 0 || !!(next && s.lessons[next.n]);
     const picker = h('div', { hidden: true }, startPicker());
-    view.replaceChildren(
-      h('h2', null, '35 days of backend interview revision'),
-      h('p', { class: 'muted' }, 'SQL, PostgreSQL, Node.js, NestJS, APIs and auth, Redis, queues, Docker, AWS, system design, DSA and LLM features. When a day ends, move on.'),
-      start ? h('div', null,
+
+    const weeks = Track.weeks.map((w, i) => {
+      const list = days.slice(i * 7, i * 7 + 7);
+      return { w, i, list, count: list.filter((d) => s.days[d.n]).length };
+    });
+    const sections = weeks.map(({ w, i, list, count }) => h('section', { class: 'syl-sec', 'aria-labelledby': 'week-' + i },
+      h('header', { class: 'syl-h' },
+        h('span', { class: 'syl-h-ico', 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0')),
+        h('span', { class: 'syl-h-txt' }, h('h3', { id: 'week-' + i }, w.name), h('small', null, w.goal)),
+        h('span', { class: 'syl-h-meta' }, bar(count, list.length), h('small', null, `${count}/${list.length}`))),
+      h('ol', { class: 'syl-items' }, list.map((d) => dayRow(d, s, next)))));
+    const scoreHead = h('h3', null, 'Scorecard');
+
+    const index = h('nav', { class: 'syl-index', 'aria-label': 'Jump to a week' }, weeks.map(({ w, i, list, count }) => h('button', {
+      type: 'button', class: 'syl-jump' + (next && list.includes(next) ? ' cur' : ''),
+      onclick: () => { jumpTo(sections[i]); sections[i].querySelector('a.syl-row').focus({ preventScroll: true }); },
+    },
+      h('span', { class: 'syl-j-ico', 'aria-hidden': 'true' }, String(i + 1)),
+      h('span', { class: 'syl-j-name' }, w.name),
+      h('span', { class: 'syl-j-meta' }, `${count}/${list.length}`),
+      bar(count, list.length))));
+
+    const resume = h('div', { class: 'syl-resume' },
+      h('div', { class: 'kicker' }, next ? (began ? 'Continue' : 'Start here') : '🏁 All days done'),
+      h('b', { class: 'syl-r-title' }, next ? `Day ${next.n}: ${next.title}` : 'No days left'),
+      h('p', { class: 'syl-r-sub' }, next ? next.tasks[0] : 'Redo weak days from the revision queue.'),
+      next ? h('a', { class: 'btn primary', href: '#/day/' + next.n }, began ? '▶ Resume' : '▶ Start') : null);
+
+    const dates = start
+      ? h('div', null,
         h('p', { class: 'muted' }, `Day 1 is ${dayLabel(start)}; Day ${days.length} is ${dayLabel(dateOf(s, days.length))}.`),
-        h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/day/' + now.n }, `▶ Day ${now.n}: ${now.title}`),
-          h('button', { class: 'btn', type: 'button', onclick: () => { picker.hidden = !picker.hidden; } }, '📅 Change start date')), picker)
-        : h('div', { class: 'card' }, h('b', null, 'When do you start?'),
-          h('p', { class: 'muted' }, 'A Monday start keeps the long project sessions and the tests on weekends.'), startPicker()),
-      ...Track.weeks.flatMap((w, i) => [h('h3', null, `Week ${i + 1} · ${w.name}`), h('p', { class: 'muted' }, w.goal),
-        h('div', { class: 'tiles' }, days.slice(i * 7, i * 7 + 7).map((d) => dayTile(d, s)))]),
+        h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { picker.hidden = !picker.hidden; } }, '📅 Change start date')), picker)
+      : h('div', { class: 'card' }, h('b', null, 'When do you start?'),
+        h('p', { class: 'muted' }, 'A Monday start keeps the long project sessions and the tests on weekends.'), startPicker());
+
+    const side = h('aside', { class: 'syl-side' },
+      h('div', { class: 'hub-head' },
+        h('h2', null, `${days.length} days of backend `, h('span', { class: 'grad' }, 'interview revision.')),
+        h('p', null, 'SQL, Node.js, APIs and auth, infrastructure, system design, DSA and LLM features. When a day ends, move on.')),
+      resume,
+      dates,
+      h('div', { class: 'hub-actions' },
+        h('button', { class: 'btn', type: 'button', onclick: () => jumpTo(scoreHead) }, '📊 Scorecard'),
+        h('span', { class: 'chip' }, `✓ ${done} / ${days.length}`),
+        h('span', { class: 'chip' }, `★ ${stars} / ${days.length * 3}`)),
+      index);
+
+    view.replaceChildren(side, h('div', { class: 'syl-list' }, sections,
       h('h3', null, 'Revision queue'), queue(s),
-      h('h3', null, 'Scorecard'), scorecard(s),
-      h('div', { class: 'row' }, h('button', { class: 'btn danger', type: 'button', onclick: reset }, '↺ Reset track')));
+      scoreHead, scorecard(s),
+      h('button', { class: 'btn danger', type: 'button', onclick: reset }, '↺ Reset track')));
   }
 
   /* skipping moves on without counting the day as done; dates stay as planned */
@@ -172,6 +225,7 @@
     back.href = href;
     back.querySelector('.lbl').textContent = ' ' + label;
     back.setAttribute('aria-label', 'Back to ' + label);
+    view.className = lab || day ? '' : 'home';
     if (lab) play(lab, days[from - 1] ? Number(from) : 0); else if (day) dayPage(day); else home();
     hud();
     window.scrollTo(0, 0);
