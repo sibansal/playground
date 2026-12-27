@@ -1,0 +1,13 @@
+/* Revision Track home: the DSA Hub layout (headline and one card per track) */
+main.hub { display: flex; flex-direction: column; justify-content: center; gap: 18px; min-height: calc(100dvh - 52px); max-width: 1132px; padding: 24px 16px; }
+main.hub .hub-head h2 { font-size: clamp(26px, 4.4vw, 44px); }
+main.hub .hub-head p { margin-top: 8px; font-size: 15px; }
+.tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card-track { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; border-radius: 16px; border: 1px solid var(--card-border); background: var(--surface); text-decoration: none; transition: border-color .15s, transform .15s; }
+.card-track:hover { border-color: var(--accent-300); transform: translateY(-2px); }
+.t-ico { font-size: 30px; }
+.t-step { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-300); }
+.t-name { font-size: 17px; font-weight: 700; color: #fff; }
+.t-blurb { font-size: 13px; color: var(--text-muted); }
+.t-go { padding-top: 10px; font-size: 13px; font-weight: 600; color: var(--accent-100); }
+@media (max-width: 720px) { main.hub { justify-content: flex-start; padding: 12px; } }
